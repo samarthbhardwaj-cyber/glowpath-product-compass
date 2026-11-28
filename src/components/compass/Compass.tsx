@@ -360,18 +360,7 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
       <h2 className="mt-8 text-xl font-bold">Your timeline</h2>
       <div className="mt-4"><Timeline product={p} week={week} /></div>
 
-      <h2 className="mt-8 text-xl font-bold">Past check-ins</h2>
-      {plan.checkins.length === 0 ? (
-        <p className="mt-2 text-muted-foreground">No check-ins yet. Your first one shows up here.</p>
-      ) : (
-        <ul className="mt-3 flex flex-wrap gap-2">
-          {plan.checkins.map((c) => (
-            <li key={c.at} title={c.note || undefined} className="rounded-full border border-border bg-card px-3 py-1 text-sm">
-              Wk {c.week}: <b className="capitalize">{c.status}</b>{c.note ? " ·" : ""} <span className="text-muted-foreground">{c.note}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <History plan={plan} />
 
       <div className="mt-8 rounded-[20px] border border-dashed border-border p-4">
         <button onClick={() => setDemoOpen(!demoOpen)} aria-expanded={demoOpen} className="flex min-h-11 w-full items-center justify-between font-bold">
@@ -414,5 +403,60 @@ function ResponseCard({ kind, week, plan, onSwitch, onDone }: { kind: ResponseKi
       <div className="mt-4 grid gap-2">{c.actions}<Btn variant="ghost" onClick={onDone}>Done</Btn></div>
       <p className="mt-2 text-xs text-muted-foreground">Guidance, not medical advice.</p>
     </div>
+  );
+}
+
+const LEVEL: Record<CheckStatus, number> = { better: 0, same: 1, worse: 2, irritated: 3 };
+const LABEL: Record<CheckStatus, string> = { better: "Better", same: "Same", worse: "Worse", irritated: "Irritated" };
+const DOT: Record<CheckStatus, string> = { better: "bg-success", same: "bg-primary", worse: "bg-caution", irritated: "bg-destructive" };
+
+function trendLine(list: Plan["checkins"]): string {
+  if (list.length < 2) return "Check in a few weeks running to see your trend.";
+  const first = list[0]!, last = list[list.length - 1]!;
+  const d = LEVEL[first.status] - LEVEL[last.status];
+  if (d > 0) return `Moving the right way: from ${LABEL[first.status].toLowerCase()} in week ${first.week} to ${LABEL[last.status].toLowerCase()} in week ${last.week}.`;
+  if (d < 0) return `Things have dipped since week ${first.week}. Worth a closer look, or a chat with a doctor.`;
+  return `Steady since week ${first.week}. Compare with what the timeline says to expect.`;
+}
+
+function History({ plan }: { plan: Plan }) {
+  const list = [...plan.checkins].sort((x, y) => x.week - y.week || x.at - y.at);
+  const maxWeek = Math.max(4, ...list.map((c) => c.week));
+  return (
+    <section className="mt-8" aria-labelledby="history-h">
+      <h2 id="history-h" className="text-xl font-bold">Your check-ins over time</h2>
+      {list.length === 0 ? (
+        <p className="mt-2 text-muted-foreground">No check-ins yet. Your first one shows up here.</p>
+      ) : (
+        <>
+          <Card className="mt-3">
+            <p className="font-semibold">{trendLine(list)}</p>
+            <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-3" aria-hidden="true">
+              <div className="flex flex-col justify-between py-1 text-xs text-muted-foreground">
+                {(["better", "same", "worse", "irritated"] as CheckStatus[]).map((s) => <span key={s} className="h-5 leading-5">{LABEL[s]}</span>)}
+              </div>
+              <div className="relative h-[116px] rounded-xl bg-muted">
+                {list.map((c) => (
+                  <span key={c.at} className={cn("absolute size-3.5 -translate-x-1/2 rounded-full border-2 border-card", DOT[c.status])}
+                    style={{ left: `${6 + ((c.week - 1) / Math.max(1, maxWeek - 1)) * 88}%`, top: `${4 + LEVEL[c.status] * 30}px` }} />
+                ))}
+              </div>
+            </div>
+            <div className="mt-1 flex justify-between pl-16 text-xs text-muted-foreground"><span>Week 1</span><span>Week {maxWeek}</span></div>
+          </Card>
+          <ol className="mt-3 space-y-2">
+            {[...list].reverse().map((c) => (
+              <li key={c.at} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-3">
+                <span className={cn("mt-1.5 size-3 shrink-0 rounded-full", DOT[c.status])} />
+                <div className="min-w-0">
+                  <p><b>Week {c.week}</b> · {LABEL[c.status]}</p>
+                  {c.note ? <p className="break-words text-muted-foreground">{c.note}</p> : <p className="text-sm text-muted-foreground">No note</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </section>
   );
 }
