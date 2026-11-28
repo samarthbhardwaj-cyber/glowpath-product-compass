@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Compass rules
+- All recommendation rules, product content and timelines live in src/lib/compass-data.ts as plain deterministic data; why: the brief forbids AI calls and wants one auditable file.
+- The whole flow is one route (/) with in-memory screen state; plan persists via src/lib/compass-store.ts in try/catch-wrapped localStorage; why: no backend, must work with storage blocked.
+- Colours come only from tokens in src/styles.css; why: the user changes the palette.

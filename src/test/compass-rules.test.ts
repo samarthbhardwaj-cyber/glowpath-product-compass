@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { recommend, responseKind } from "@/lib/compass-data";
+
+describe("Compass rules", () => {
+  it("hair: post-pregnancy gets post gummies with biotin alt", () => {
+    const r = recommend("hair", { main: "post", scalp: "calm", amount: "mild" });
+    expect([r.productId, r.altId]).toEqual(["postGummies", "biotin"]);
+  });
+  it("hair: thinning + sensitive gets biotin, calm gets serum; heavy nudges consult", () => {
+    expect(recommend("hair", { main: "thinning", scalp: "sensitive", amount: "mild" }).productId).toBe("biotin");
+    const r = recommend("hair", { main: "fall", scalp: "calm", amount: "heavy" });
+    expect(r.productId).toBe("hairSerum");
+    expect(r.consultNudge).toBe(true);
+  });
+  it("dandruff: dry scalp gets ZPTO, moderate non-dry gets keto", () => {
+    expect(recommend("dandruff", { severity: "moderate", dry: "yes", serum: "no" }).productId).toBe("zpto");
+    expect(recommend("dandruff", { severity: "moderate", dry: "no", serum: "no" }).productId).toBe("keto");
+  });
+  it("acne: pimples not gentle gets BPO, gentle gets ceramide", () => {
+    expect(recommend("acne", { type: "pimples", after: "normal", reacted: "no" }).productId).toBe("bpo");
+    expect(recommend("acne", { type: "pimples", after: "dry", reacted: "no" }).productId).toBe("ceramide");
+    expect(recommend("acne", { type: "strawberry", after: "normal", reacted: "no" }).productId).toBe("salicylic");
+  });
+  it("underarm: shaving often gets 4%, coping skin with darkness gets 6%", () => {
+    expect(recommend("underarm", { goal: "darkness", reaction: "fine", removal: "shave", scent: "free" }).productId).toBe("ua4free");
+    expect(recommend("underarm", { goal: "both", reaction: "fine", removal: "wax", scent: "scent" }).productId).toBe("ua6");
+    expect(recommend("underarm", { goal: "odour", reaction: "fine", removal: "wax", scent: "scent" }).productId).toBe("ua4flora");
+  });
+  it("same before vs after expected-by week", () => {
+    expect(responseKind("same", 8, 8)).toBe("same-ok");
+    expect(responseKind("same", 9, 8)).toBe("same-late");
+  });
+});
