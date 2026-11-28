@@ -88,7 +88,7 @@ export const PRODUCTS: Record<string, Product> = {
   },
   salicylic: {
     id: "salicylic", name: "1% Salicylic Acid Body Wash", size: "250 ml", source: "page", url: URL,
-    howTo: ["Use daily in the shower.", "Lather on the bumpy areas, leave a minute, rinse.", "Use for 3 months for best results."],
+    howTo: ["Use on wet skin in gentle circles, then rinse well.", "Use daily for 3 months for best results."],
     notFor: ["Very dry skin", "Broken or burning skin"],
     goodToKnow: [acidNote, "Skipping it can bring the bumps back, so keep it in the routine once it works."],
     phases: twelve("page"), expectedBy: 8, total: 12, pack: 8, acid: true,
@@ -206,11 +206,11 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
   const c = getConcern(concernId);
   const L = (q: string) => labelFor(c, q, a);
   const tips: string[] = [];
-  let productId = "", altId = "", consultNudge = false;
+  let productId = "", altId = "";
+  const consultNudge = false; // brief: quiz answers never trigger a consult
   const whys: string[] = [];
 
   if (concernId === "hair") {
-    consultNudge = a["amount"] === "heavy";
     const main = a["main"];
     if (main === "post") {
       productId = "postGummies"; altId = "biotin";
@@ -229,7 +229,6 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
     }
     whys.push(quote(L("amount")) + ".");
   } else if (concernId === "dandruff") {
-    consultNudge = a["severity"] === "heavy";
     if (a["severity"] === "mild" || a["dry"] === "yes") {
       productId = "zpto"; altId = "keto";
       whys.push(quote(L("severity")) + ".", a["dry"] === "yes" ? quote("Yes, it feels dry or tight") + ", so this is the kinder pick." : "Mild flaking usually responds to this one.");
@@ -279,4 +278,13 @@ export function currentPhase(p: Product, week: number): Phase {
 }
 export function nextPhase(p: Product, week: number): Phase | undefined {
   return p.phases.find((ph) => ph.from > week);
+}
+
+/** Consult shows only in the brief's listed cases (red flags are handled before the quiz). */
+export function showConsult(kind: ResponseKind, prev: CheckStatus | undefined, hasGentler: boolean, week: number, expectedBy: number): boolean {
+  const prevBad = prev === "worse" || prev === "irritated";
+  if (kind === "same-late") return week > expectedBy + 4;
+  if (kind === "worse") return prevBad;
+  if (kind === "irritated") return prevBad || !hasGentler;
+  return false;
 }

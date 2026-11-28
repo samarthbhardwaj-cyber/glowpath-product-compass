@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { recommend, responseKind } from "@/lib/compass-data";
+import { recommend, responseKind, showConsult } from "@/lib/compass-data";
 
 describe("Compass rules", () => {
   it("hair: post-pregnancy gets post gummies with biotin alt", () => {
     const r = recommend("hair", { main: "post", scalp: "calm", amount: "mild" });
     expect([r.productId, r.altId]).toEqual(["postGummies", "biotin"]);
   });
-  it("hair: thinning + sensitive gets biotin, calm gets serum; heavy nudges consult", () => {
+  it("hair: thinning + sensitive gets biotin, calm gets serum; heavy never triggers a consult", () => {
     expect(recommend("hair", { main: "thinning", scalp: "sensitive", amount: "mild" }).productId).toBe("biotin");
     const r = recommend("hair", { main: "fall", scalp: "calm", amount: "heavy" });
     expect(r.productId).toBe("hairSerum");
-    expect(r.consultNudge).toBe(true);
+    expect(r.consultNudge).toBe(false);
   });
   it("dandruff: dry scalp gets ZPTO, moderate non-dry gets keto", () => {
     expect(recommend("dandruff", { severity: "moderate", dry: "yes", serum: "no" }).productId).toBe("zpto");
@@ -29,5 +29,14 @@ describe("Compass rules", () => {
   it("same before vs after expected-by week", () => {
     expect(responseKind("same", 8, 8)).toBe("same-ok");
     expect(responseKind("same", 9, 8)).toBe("same-late");
+  });
+  it("consult only in the listed cases", () => {
+    expect(showConsult("worse", undefined, true, 3, 8)).toBe(false);
+    expect(showConsult("worse", "irritated", true, 3, 8)).toBe(true);
+    expect(showConsult("irritated", "better", true, 3, 8)).toBe(false);
+    expect(showConsult("irritated", undefined, false, 3, 8)).toBe(true);
+    expect(showConsult("same-late", "same", true, 12, 8)).toBe(false);
+    expect(showConsult("same-late", "same", true, 13, 8)).toBe(true);
+    expect(showConsult("better", "worse", true, 13, 8)).toBe(false);
   });
 });

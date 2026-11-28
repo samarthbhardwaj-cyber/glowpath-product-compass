@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Waves, Snowflake, CircleDot, Droplets, Moon, Sun, ShieldAlert, Check, ChevronDown } from "lucide-react";
 import {
-  CONCERNS, PRODUCTS, PATCH_TEST, getConcern, recommend, responseKind, currentPhase, nextPhase,
+  CONCERNS, PRODUCTS, PATCH_TEST, getConcern, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
 } from "@/lib/compass-data";
 import { loadPlan, savePlan, newPlan, weekOf, setWeek, type Plan } from "@/lib/compass-store";
@@ -236,11 +236,6 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext }: { rec: Recommendat
       <p className="text-sm font-semibold text-primary">{useAlt ? "Gentler option" : "Your match"}</p>
       <h1 className="mt-1 text-3xl font-extrabold leading-tight">{p.name}</h1>
       <p className="mt-1 text-muted-foreground">{p.size}</p>
-      {rec.consultNudge && (
-        <div className="mt-4 rounded-2xl border border-caution bg-caution/15 p-4">
-          From what you shared, a quick chat with a doctor could be worth it alongside this. <a href={CONSULT_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Book a consult</a>
-        </div>
-      )}
       <Card className="mt-5"><h2 className="text-lg font-bold">Why it fits you</h2><List items={rec.whys} /></Card>
       <Card className="mt-3"><h2 className="text-lg font-bold">How to use it</h2><List items={p.howTo} /></Card>
       <Card className="mt-3 border-caution/60"><h2 className="text-lg font-bold text-caution-ink">Not for you if</h2><List items={p.notFor} tone="caution" /></Card>
@@ -252,7 +247,6 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext }: { rec: Recommendat
         <p className="mt-2">{alt.name}, {alt.size}</p>
         <Btn variant="outline" className="mt-3" onClick={onToggleAlt}>{useAlt ? "Use the first match" : "Use the gentler option"}</Btn>
       </details>
-      <a href={CONSULT_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline">Not sure? Talk to a doctor first</a>
       <Sticky><Btn onClick={onNext}>What to expect, week by week</Btn></Sticky>
     </div>
   );
@@ -284,7 +278,7 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
   const p = PRODUCTS[plan.productId];
   const alt = PRODUCTS[plan.altId];
   const [note, setNote] = useState("");
-  const [response, setResponse] = useState<ResponseKind | null>(null);
+  const [response, setResponse] = useState<{ kind: ResponseKind; prev: CheckStatus | undefined } | null>(null);
   const [demoOpen, setDemoOpen] = useState(false);
   if (!p) return null;
   const week = weekOf(plan);
@@ -294,7 +288,7 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
 
   const checkIn = (status: CheckStatus) => {
     setPlan({ ...plan, checkins: [...plan.checkins, { week, status, note: note.trim().slice(0, 140), at: Date.now() }] });
-    setNote(""); setResponse(responseKind(status, week, p.expectedBy));
+    setNote(""); setResponse({ kind: responseKind(status, week, p.expectedBy), prev: last?.status });
   };
   const switchAlt = () => {
     if (!alt) return;
@@ -321,23 +315,14 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
       {packOut && (
         <div className="mt-4 rounded-[20px] border-2 border-primary bg-accent p-5">
           <h2 className="text-lg font-bold">Your pack is probably running out</h2>
-          {last?.status === "better" ? (
-            <>
-              <p className="mt-1">Do not stop now, this is the stretch that counts.</p>
-              <div className="mt-3 grid gap-2"><ExtBtn href={p.url} variant="primary">Reorder</ExtBtn><ExtBtn href={CONSULT_URL}>Book a consult</ExtBtn></div>
-            </>
-          ) : (
-            <>
-              <p className="mt-1">Before you reorder, a quick consult can help you decide if this is still the right one.</p>
-              <div className="mt-3 grid gap-2"><ExtBtn href={CONSULT_URL} variant="primary">Book a quick consult</ExtBtn><ExtBtn href={p.url}>Reorder anyway</ExtBtn></div>
-            </>
-          )}
+          <p className="mt-1">{last?.status === "better" ? "Do not stop now, this is the stretch that counts." : week < p.expectedBy ? `It is still early. Around week ${p.expectedBy} is when most people see a first sign. Reordering keeps your trial going.` : "Reorder to keep going, or try the other variant if this one does not feel like the fit."}</p>
+          <div className="mt-3 grid gap-2"><ExtBtn href={p.url} variant="primary">Reorder</ExtBtn>{alt && <Btn variant="outline" onClick={switchAlt}>See the other variant</Btn>}</div>
           <p className="mt-2 text-xs text-muted-foreground">Pack length is a demo assumption.</p>
         </div>
       )}
 
       {response ? (
-        <ResponseCard kind={response} week={week} plan={plan} onSwitch={switchAlt} onDone={() => setResponse(null)} />
+        <ResponseCard kind={response.kind} prev={response.prev} week={week} plan={plan} onSwitch={switchAlt} onDone={() => setResponse(null)} onUndo={() => { setPlan({ ...plan, checkins: plan.checkins.slice(0, -1) }); setResponse(null); }} />
       ) : (
         <Card className="mt-4">
           <h2 className="text-xl font-bold">How is it going this week?</h2>
@@ -380,20 +365,25 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
   );
 }
 
-function ResponseCard({ kind, week, plan, onSwitch, onDone }: { kind: ResponseKind; week: number; plan: Plan; onSwitch: () => void; onDone: () => void }) {
+function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onUndo }: { kind: ResponseKind; prev: CheckStatus | undefined; week: number; plan: Plan; onSwitch: () => void; onDone: () => void; onUndo: () => void }) {
   const p = PRODUCTS[plan.productId]!;
   const alt = PRODUCTS[plan.altId];
   const next = nextPhase(p, week);
-  const altBtn = alt && <Btn variant="outline" onClick={onSwitch}>Switch to the gentler option</Btn>;
-  const consult = <ExtBtn href={CONSULT_URL} variant="primary">Book a doctor consult</ExtBtn>;
+  const consultOn = showConsult(kind, prev, !!alt, week, p.expectedBy);
+  const consult = consultOn ? <ExtBtn href={CONSULT_URL}>Open Be Bodywise to book a consult</ExtBtn> : null;
+  const gentler = alt && <Btn onClick={onSwitch}>Switch to the gentler option: {alt.name}</Btn>;
+  const fairTrial = consultOn && kind === "same-late";
   const content: Record<ResponseKind, { title: string; tone: string; body: ReactNode; actions?: ReactNode }> = {
-    better: { title: "Good sign, keep going", tone: "border-success", body: next ? `Next up, around week ${next.from}: ${next.title.toLowerCase()}.` : "You're in the final stretch. Keep it steady." },
-    "same-ok": { title: "No change yet is normal", tone: "border-primary", body: `Most people see a change by about week ${p.expectedBy}. You're on week ${week}, so give it time.` },
-    "same-late": { title: "Past the usual window with no change", tone: "border-caution", body: `Most people notice something by week ${p.expectedBy}. It may be worth a doctor consult, or trying the gentler option.`, actions: <>{consult}{altBtn}</> },
-    worse: { title: "Worse is worth acting on", tone: "border-caution", body: "Ease off: use it less often for now. A doctor consult can help work out why, or you can try the gentler option.", actions: <>{consult}{altBtn}</> },
+    better: { title: "Good sign, keep going", tone: "border-success", body: next ? `Next milestone, around week ${next.from}: ${next.title.toLowerCase()}.` : "You're in the final stretch. Keep it steady." },
+    "same-ok": { title: "No change yet is normal", tone: "border-primary", body: <><p>Most people would not see much before about week {p.expectedBy}.</p><p className="mt-2"><b>Quick check:</b> {p.howTo[0]}</p></> },
+    "same-late": { title: "Past the usual window with no change", tone: "border-caution",
+      body: fairTrial ? "You have given it a fair trial. It may be the wrong fit or something underneath, and a short consult can save you another pack."
+        : "Check you have used it as directed, give it a few more weeks, or try the other variant.",
+      actions: <>{alt && <Btn onClick={onSwitch}>Try the other variant: {alt.name}</Btn>}{consult}</> },
+    worse: { title: "Ease off, do not push through", tone: "border-caution", body: "A short flare-up can happen early. Use it every other day for a week, or try the gentler option.", actions: <>{gentler}{consult}</> },
     irritated: { title: "Pause it for now", tone: "border-destructive", body: (
-      <ul className="list-disc space-y-1 pl-5"><li>Stop using it.</li><li>Rinse the area with plain water.</li><li>Put nothing strong on top.</li><li>See a doctor if it doesn't settle.</li></ul>
-    ), actions: <>{consult}{altBtn}</> },
+      <ul className="list-disc space-y-1 pl-5"><li>Stop using it.</li><li>Rinse with plain water.</li><li>Put nothing strong on top.</li><li>Once your skin is calm, restart with a gentler option or use it less often.</li></ul>
+    ), actions: <>{gentler}{consult}</> },
   };
   const c = content[kind];
   return (
@@ -401,7 +391,8 @@ function ResponseCard({ kind, week, plan, onSwitch, onDone }: { kind: ResponseKi
       <h2 className="text-xl font-bold">{c.title}</h2>
       <div className="mt-2">{c.body}</div>
       <div className="mt-4 grid gap-2">{c.actions}<Btn variant="ghost" onClick={onDone}>Done</Btn></div>
-      <p className="mt-2 text-xs text-muted-foreground">Guidance, not medical advice.</p>
+      <button onClick={onUndo} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">Change my answer</button>
+      <p className="mt-1 text-xs text-muted-foreground">Guidance, not medical advice.</p>
     </div>
   );
 }
@@ -415,7 +406,7 @@ function trendLine(list: Plan["checkins"]): string {
   const first = list[0]!, last = list[list.length - 1]!;
   const d = LEVEL[first.status] - LEVEL[last.status];
   if (d > 0) return `Moving the right way: from ${LABEL[first.status].toLowerCase()} in week ${first.week} to ${LABEL[last.status].toLowerCase()} in week ${last.week}.`;
-  if (d < 0) return `Things have dipped since week ${first.week}. Worth a closer look, or a chat with a doctor.`;
+  if (d < 0) return `Things have dipped since week ${first.week}. Ease off and check the latest response for what to try.`;
   return `Steady since week ${first.week}. Compare with what the timeline says to expect.`;
 }
 
