@@ -62,6 +62,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
   --color-success: var(--success);
   --color-caution: var(--caution);
   --color-caution-ink: var(--caution-ink);
@@ -70,8 +72,6 @@
   --color-dandruff: var(--dandruff);
   --color-acne: var(--acne);
   --color-underarm: var(--underarm);
-  --color-feature: var(--feature);
-  --color-feature-foreground: var(--feature-foreground);
   --shadow-card: var(--shadow-card);
   --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
@@ -87,35 +87,33 @@
 
 :root {
   --radius: 1.25rem;
-  --background: oklch(0.985 0.006 170);
-  --foreground: oklch(0.24 0.06 305);
+  --background: oklch(0.985 0.002 100);
+  --foreground: oklch(0.16 0.006 260);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.06 305);
+  --card-foreground: oklch(0.16 0.006 260);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.06 305);
-  --primary: oklch(0.58 0.12 178);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.96 0.015 175);
-  --secondary-foreground: oklch(0.24 0.06 305);
-  --muted: oklch(0.955 0.01 175);
-  --muted-foreground: oklch(0.46 0.04 305);
-  --accent: oklch(0.95 0.035 175);
-  --accent-foreground: oklch(0.24 0.06 305);
+  --popover-foreground: oklch(0.16 0.006 260);
+  --primary: oklch(0.18 0.006 260);
+  --primary-foreground: oklch(0.99 0.002 100);
+  --secondary: oklch(0.96 0.004 100);
+  --secondary-foreground: oklch(0.16 0.006 260);
+  --muted: oklch(0.955 0.004 100);
+  --muted-foreground: oklch(0.44 0.01 260);
+  --accent: oklch(0.95 0.004 260);
+  --accent-foreground: oklch(0.16 0.006 260);
   --destructive: oklch(0.62 0.2 25);
   --destructive-foreground: oklch(1 0 0);
-  --success: oklch(0.62 0.14 158);
-  --caution: oklch(0.78 0.16 75);
-  --caution-ink: oklch(0.48 0.11 65);
-  --success-ink: oklch(0.48 0.12 158);
-  --border: oklch(0.91 0.015 175);
-  --input: oklch(0.89 0.015 175);
-  --ring: oklch(0.58 0.12 178);
-  --hair: oklch(0.93 0.05 300);
-  --dandruff: oklch(0.94 0.05 220);
-  --acne: oklch(0.94 0.06 150);
-  --underarm: oklch(0.95 0.06 75);
-  --feature: oklch(0.24 0.06 305);
-  --feature-foreground: oklch(0.985 0.006 170);
+  --success: oklch(0.58 0.14 150);
+  --caution: oklch(0.8 0.15 80);
+  --caution-ink: oklch(0.46 0.1 65);
+  --success-ink: oklch(0.44 0.11 150);
+  --border: oklch(0.88 0.005 100);
+  --input: oklch(0.85 0.005 100);
+  --ring: oklch(0.18 0.006 260);
+  --hair: oklch(0.9 0.07 250);
+  --dandruff: oklch(0.9 0.07 200);
+  --acne: oklch(0.9 0.09 140);
+  --underarm: oklch(0.9 0.1 65);
   --shadow-card: 0 6px 24px -12px color-mix(in oklab, var(--foreground) 25%, transparent);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
@@ -130,40 +128,44 @@
   --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
+  --highlight: oklch(0.18 0.006 260);
+  --highlight-foreground: oklch(0.99 0.002 100);
+  --marker: oklch(0.88 0.004 260);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.18 0.04 305);
-  --foreground: oklch(0.96 0.01 15);
-  --card: oklch(0.23 0.045 305);
-  --card-foreground: oklch(0.96 0.01 15);
-  --popover: oklch(0.23 0.045 305);
-  --popover-foreground: oklch(0.96 0.01 15);
-  --primary: oklch(0.74 0.12 178);
-  --primary-foreground: oklch(0.18 0.04 305);
-  --secondary: oklch(0.28 0.045 305);
-  --secondary-foreground: oklch(0.96 0.01 15);
-  --muted: oklch(0.28 0.04 305);
-  --muted-foreground: oklch(0.78 0.03 305);
-  --accent: oklch(0.3 0.05 178);
-  --accent-foreground: oklch(0.96 0.01 15);
+  --background: oklch(0.14 0.004 260);
+  --foreground: oklch(0.97 0.003 100);
+  --card: oklch(0.2 0.005 260);
+  --card-foreground: oklch(0.97 0.003 100);
+  --popover: oklch(0.2 0.005 260);
+  --popover-foreground: oklch(0.97 0.003 100);
+  --primary: oklch(0.97 0.003 100);
+  --primary-foreground: oklch(0.15 0.005 260);
+  --secondary: oklch(0.26 0.005 260);
+  --secondary-foreground: oklch(0.97 0.003 100);
+  --muted: oklch(0.25 0.005 260);
+  --muted-foreground: oklch(0.76 0.008 260);
+  --accent: oklch(0.27 0.005 260);
+  --accent-foreground: oklch(0.97 0.003 100);
   --destructive: oklch(0.68 0.19 25);
   --destructive-foreground: oklch(0.18 0.04 305);
-  --success: oklch(0.7 0.14 158);
-  --caution: oklch(0.8 0.15 75);
-  --caution-ink: oklch(0.85 0.13 75);
-  --success-ink: oklch(0.8 0.13 158);
+  --success: oklch(0.74 0.15 150);
+  --caution: oklch(0.82 0.15 80);
+  --caution-ink: oklch(0.86 0.12 80);
+  --success-ink: oklch(0.83 0.13 150);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.74 0.12 178);
-  --hair: oklch(0.33 0.07 300);
-  --dandruff: oklch(0.33 0.06 220);
-  --acne: oklch(0.33 0.06 150);
-  --underarm: oklch(0.35 0.06 75);
-  --feature: oklch(0.23 0.045 305);
-  --feature-foreground: oklch(0.96 0.01 170);
+  --ring: oklch(0.97 0.003 100);
+  --hair: oklch(0.32 0.06 250);
+  --dandruff: oklch(0.32 0.06 200);
+  --acne: oklch(0.32 0.07 140);
+  --underarm: oklch(0.34 0.07 65);
   --shadow-card: 0 6px 24px -12px oklch(0 0 0 / 60%);
+  --highlight: oklch(0.97 0.003 100);
+  --highlight-foreground: oklch(0.15 0.005 260);
+  --marker: oklch(0.38 0.005 260);
 }
 
 @layer base {
@@ -184,8 +186,59 @@
 
 @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @utility animate-screen { animation: screen-in 200ms ease-out; }
-@keyframes here-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 55%, transparent); } 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@keyframes here-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--highlight) 80%, transparent); } 70% { box-shadow: 0 0 0 10px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 @utility animate-here { animation: here-pulse 1.8s ease-out infinite; }
+
+/* ---------- Motion system ---------- */
+/* Screens slide in from the direction you are travelling. */
+@keyframes screen-fwd { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
+@keyframes screen-back { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
+@utility animate-fwd { animation: screen-fwd 340ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@utility animate-back { animation: screen-back 340ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Lists cascade in, one item after another. */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@utility animate-rise { animation: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.stagger > * { animation: rise 440ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 40ms; }
+.stagger > *:nth-child(2) { animation-delay: 100ms; }
+.stagger > *:nth-child(3) { animation-delay: 160ms; }
+.stagger > *:nth-child(4) { animation-delay: 220ms; }
+.stagger > *:nth-child(5) { animation-delay: 280ms; }
+.stagger > *:nth-child(6) { animation-delay: 340ms; }
+.stagger > *:nth-child(n + 7) { animation-delay: 400ms; }
+
+/* A tick that pops when you choose an answer. */
+@keyframes pop { 0% { transform: scale(0.3); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+@utility animate-pop { animation: pop 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Highlighter stroke that draws itself under a phrase. */
+@keyframes marker { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+.marker {
+  background-image: linear-gradient(transparent 62%, var(--marker) 62%, var(--marker) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: marker 700ms cubic-bezier(0.6, 0, 0.2, 1) 450ms both;
+}
+
+/* Small celebratory burst for a "better" check-in. */
+@keyframes burst { from { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; } to { transform: rotate(var(--a)) translateX(34px) scale(0.2); opacity: 0; } }
+.burst > i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 9999px; background: var(--highlight); animation: burst 700ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both; }
+
+/* Needle searching before it settles on your match. */
+@keyframes search { 0% { transform: rotate(-70deg); } 30% { transform: rotate(55deg); } 55% { transform: rotate(-30deg); } 75% { transform: rotate(14deg); } 100% { transform: rotate(0deg); } }
+@utility animate-search { animation: search 1100ms cubic-bezier(0.3, 0.7, 0.3, 1) both; transform-origin: 50% 50%; }
+
+/* Faint dotted "map paper" behind everything. */
+@layer base {
+  body {
+    background-image: radial-gradient(color-mix(in oklab, var(--foreground) 9%, transparent) 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    background-attachment: fixed;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -83,12 +83,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Compass: pick it, track it, don't quit too soon" },
       { name: "description", content: "A concept prototype that matches one product, shows what to expect week by week, and checks in weekly." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Compass concept prototype" },
       { property: "og:title", content: "Compass: pick it, track it, don't quit too soon" },
       { property: "og:description", content: "A concept prototype that matches one product, shows what to expect week by week, and checks in weekly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {

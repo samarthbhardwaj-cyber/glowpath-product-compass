@@ -139,7 +139,7 @@ export interface Concern { id: ConcernId; title: string; blurb: string; redFlags
 export const CONCERNS: Concern[] = [
   {
     id: "hair", title: "Hair fall or thin hair", blurb: "More hair coming out, or a wider parting",
-    redFlags: ["My scalp is itchy, flaky or red and it hasn't gone away", "I have sore, painful or crusted patches on my scalp", "I have round bald patches, or my hair fell out very suddenly"],
+    redFlags: ["My scalp has been red, sore or badly flaking for weeks, even with an anti-dandruff shampoo", "Painful, crusted or oozing patches on my scalp", "Round bald patches, or hair falling out very suddenly"],
     questions: [
       { id: "main", text: "What bothers you most?", options: [
         { value: "fall", label: "More hair coming out" }, { value: "thinning", label: "My parting looks wider, thinner" },
@@ -152,7 +152,7 @@ export const CONCERNS: Concern[] = [
   },
   {
     id: "dandruff", title: "Dandruff or itchy scalp", blurb: "Flakes, itching, a scalp that won't settle",
-    redFlags: ["My scalp is red, swollen, painful or oozing", "I have thick crusts or sores", "I'm losing hair in patches along with flaking", "I've used medicated shampoo for 2+ months with no change"],
+    redFlags: ["My scalp is swollen, painful or oozing", "Thick crusts or open sores on my scalp", "Hair coming out in patches along with the flaking", "A medicated shampoo has done nothing for 2 months or more"],
     questions: [
       { id: "severity", text: "How bad is it right now?", options: [
         { value: "mild", label: "A few flakes" }, { value: "moderate", label: "Visible flakes and regular itching" }, { value: "heavy", label: "Heavy flaking, constant itching" }] },
@@ -164,7 +164,7 @@ export const CONCERNS: Concern[] = [
   },
   {
     id: "acne", title: "Body acne or rough bumps", blurb: "Back, chest, arms or legs",
-    redFlags: ["I have deep, painful lumps or cysts", "I have open sores, or a blistering or weeping rash", "The pimples are spreading fast, or I have a fever"],
+    redFlags: ["Deep, painful lumps under the skin that last for weeks", "Open sores, or a rash that blisters or weeps", "Spots spreading fast, or a fever along with them"],
     questions: [
       { id: "type", text: "Which sounds more like yours?", options: [
         { value: "strawberry", label: "Rough, bumpy skin or dark dots (strawberry skin)" }, { value: "pimples", label: "Red pimples on back, chest or shoulders" }] },
@@ -176,7 +176,7 @@ export const CONCERNS: Concern[] = [
   },
   {
     id: "underarm", title: "Underarm odour or darkness", blurb: "Smell, dark skin, or both",
-    redFlags: ["My underarm skin is broken, raw or burning right now", "I have a rash, blisters or weeping skin there", "I have a painful lump under my arm"],
+    redFlags: ["Underarm skin that is broken, raw or burning right now", "A rash, blisters or weeping skin there", "A painful lump under my arm"],
     questions: [
       { id: "goal", text: "What would you like to fix?", options: [
         { value: "darkness", label: "Darkness" }, { value: "odour", label: "Odour" }, { value: "both", label: "Both" }] },
@@ -200,7 +200,7 @@ export function labelFor(concern: Concern, qid: string, answers: Answers): strin
   const q = concern.questions.find((x) => x.id === qid);
   return q?.options.find((o) => o.value === answers[qid])?.label ?? "";
 }
-const quote = (s: string) => `You said: “${s}”`;
+const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 export function recommend(concernId: ConcernId, a: Answers): Recommendation {
   const c = getConcern(concernId);
@@ -214,55 +214,54 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
     const main = a["main"];
     if (main === "post") {
       productId = "postGummies"; altId = "biotin";
-      whys.push(quote(L("main")) + ", so this is made for that stage.");
+      whys.push(`Your main concern is ${lc(L("main"))}, so this is made for that stage.`);
       tips.push("Nursing? Check with your doctor before any gummy.");
     } else if (main === "dry") {
       productId = "frizzSerum"; altId = "biotin";
-      whys.push(quote(L("main")) + ", so this works on the lengths, not the roots.");
+      whys.push(`Your main concern is ${lc(L("main"))}, so this works on the lengths, not the roots.`);
     } else if (a["scalp"] === "sensitive") {
       productId = "biotin"; altId = "hairSerum";
-      whys.push(quote(L("main")), quote(L("scalp")) + ", so this puts nothing on your scalp.");
+      whys.push(`Your main concern is ${lc(L("main"))}.`, "Your scalp gets itchy or sensitive easily, so this puts nothing on it.");
       tips.push("If you try the serum later, patch test it first.");
     } else {
       productId = "hairSerum"; altId = "biotin";
-      whys.push(quote(L("main")) + ", so this goes straight to the scalp.", quote(L("scalp")) + ", so a leave-in should suit you.");
+      whys.push(`Your main concern is ${lc(L("main"))}, so this goes straight to the scalp.`, "Your scalp copes with new products, so a leave-in should suit you.");
     }
-    whys.push(quote(L("amount")) + ".");
+    whys.push(`You described your hair loss as “${lc(L("amount"))}”.`);
   } else if (concernId === "dandruff") {
     if (a["severity"] === "mild" || a["dry"] === "yes") {
       productId = "zpto"; altId = "keto";
-      whys.push(quote(L("severity")) + ".", a["dry"] === "yes" ? quote("Yes, it feels dry or tight") + ", so this is the kinder pick." : "Mild flaking usually responds to this one.");
+      whys.push(`You described it as “${lc(L("severity"))}”.`, a["dry"] === "yes" ? "Your scalp feels dry or tight after washing, so this is the kinder pick." : "Mild flaking usually responds to this one.");
     } else {
       productId = "keto"; altId = "zpto";
-      whys.push(quote(L("severity")) + ", so a stronger anti-dandruff option fits.", "Your scalp doesn't feel dry or tight, so it should cope well.");
+      whys.push(`You described it as “${lc(L("severity"))}”, so a stronger anti-dandruff option fits.`, "Your scalp doesn't feel dry or tight, so it should cope well.");
     }
     if (a["serum"] === "yes") tips.push("Add the Anti-Dandruff Serum: leave it on at least 6 hours, then shampoo.");
     tips.push("Don't judge after one wash.");
   } else if (concernId === "acne") {
     const gentle = a["after"] === "dry" || a["reacted"] === "yes";
     const straw = a["type"] === "strawberry";
-    whys.push(quote(L("type")) + ".");
-    if (gentle) whys.push(a["after"] === "dry" ? quote(L("after")) + ", so it needs to hydrate too." : "Actives have bothered your skin before, so we went gentler.");
-    else whys.push(quote(L("after")) + ", so your skin can take a stronger wash.");
+    whys.push(`Your concern: ${lc(L("type"))}.`);
+    if (gentle) whys.push(a["after"] === "dry" ? "Your skin feels dry or tight after a bath, so it needs to hydrate too." : "Actives have bothered your skin before, so we went gentler.");
+    else whys.push(`After a bath your skin feels ${lc(L("after"))}, so it can take a stronger wash.`);
     if (straw) { productId = gentle ? "ceramide" : "salicylic"; altId = gentle ? "salicylic" : "ceramide"; }
     else { productId = gentle ? "ceramide" : "bpo"; altId = gentle ? "bpo" : "ceramide"; }
   } else {
     const gentle = a["reaction"] !== "fine" || a["removal"] === "shave";
     const four = a["scent"] === "free" ? "ua4free" : "ua4flora";
-    whys.push(quote(L("goal")) + ".");
+    whys.push(a["goal"] === "both" ? "You want to fix both darkness and odour." : `You want to fix ${lc(L("goal"))}.`);
     if (gentle) {
       productId = four; altId = "ua6";
-      whys.push(a["removal"] === "shave" ? quote(L("removal")) + ", so the gentler strength fits." : quote(L("reaction")) + ", so we started gentle.");
+      whys.push(a["removal"] === "shave" ? "You shave often, so the gentler strength fits." : a["reaction"] === "stings" ? "Your skin stings or burns easily, so we started gentle." : "You haven't tried much yet, so we started gentle.");
       tips.push("If your skin stays calm but nothing has changed by about week 8, you can ask a doctor about the 6%.");
     } else if (a["goal"] === "odour") {
       productId = four; altId = "ua6";
       whys.push("For odour alone, the 4% is enough.");
     } else {
       productId = "ua6"; altId = four;
-      whys.push(quote(L("reaction")) + ", so your skin can likely take the 6%.");
+      whys.push("Your skin hasn't reacted badly to products so far, so it can likely take the 6%.");
     }
-    whys.push(quote(L("scent")) + ".");
-    tips.push("Wait 10 to 15 minutes after shaving.", "Wait 6 to 12 hours after waxing.");
+    whys.push(a["scent"] === "free" ? "You prefer fragrance free." : "You prefer a light scent.");
   }
   return { productId, altId, whys, tips, consultNudge };
 }

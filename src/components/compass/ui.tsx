@@ -13,7 +13,7 @@ export function Btn({ variant = "primary", className, ...p }: BtnProps) {
     <button
       {...p}
       className={cn(
-        "inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-base font-semibold transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
+        "inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-5 text-base font-semibold transition-[color,background-color,border-color,transform] duration-200 active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50",
         variant === "primary" && "bg-primary text-primary-foreground hover:bg-primary/90",
         variant === "outline" && "border-2 border-border bg-card text-foreground hover:border-primary",
         variant === "ghost" && "text-foreground underline-offset-4 hover:underline",
