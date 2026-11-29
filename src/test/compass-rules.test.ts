@@ -31,6 +31,8 @@ describe("Compass rules", () => {
     expect(free.productId).toBe("ua4free");
     expect(free.tips.some((t) => t.includes("waxing"))).toBe(true);
     expect(free.tips.some((t) => t.includes("shaving"))).toBe(false);
+    expect(free.whys.join(" ")).not.toMatch(/which you said you like/);
+    expect((free.whys.join(" ").match(/fragrance-free/g) || []).length).toBe(1);
     const six = recommend("underarm", { goal: "both", reaction: "fine", removal: "rarely", scent: "scent" });
     expect(six.productId).toBe("ua6");
     expect(six.tips.some((t) => /shaving|waxing/.test(t))).toBe(false);

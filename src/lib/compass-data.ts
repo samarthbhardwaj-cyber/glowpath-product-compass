@@ -360,8 +360,8 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
       whys.push("Your skin usually handles new products well, so it should be comfortable with the 6%.");
     }
     const scentExplained = productId === "ua4free" && a["reaction"] === "fine" && a["removal"] !== "shave" && a["goal"] !== "odour";
-    if (productId !== "ua6" && !scentExplained) whys.push(a["scent"] === "free" ? "We've picked the fragrance-free version, as you prefer." : "We've picked the version with a light scent, as you prefer.");
-    else whys.push("It comes with a light scent, which you said you like.");
+    if (productId === "ua6") whys.push("It comes with a light scent, which you said you like.");
+    else if (!scentExplained) whys.push(a["scent"] === "free" ? "We've picked the fragrance-free version, as you prefer." : "We've picked the version with a light scent, as you prefer.");
     if (a["removal"] === "shave") tips.push("After shaving, wait 10 to 15 minutes before applying.");
     if (a["removal"] === "wax") tips.push("After waxing, wait 6 to 12 hours before applying.");
   }
