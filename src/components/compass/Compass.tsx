@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Waves, Snowflake, CircleDot, Droplets, Moon, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, Footprints } from "lucide-react";
+import { Waves, Snowflake, CircleDot, Droplets, Moon, MoonStar, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, Footprints } from "lucide-react";
 import {
   CONCERNS, PRODUCTS, PATCH_TEST, getConcern, isGentler, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
@@ -12,8 +12,8 @@ import { Dial } from "./Dial";
 
 type Screen = "landing" | "concerns" | "safety" | "consult" | "quiz" | "result" | "expect" | "plan";
 const ORDER: Screen[] = ["landing", "concerns", "safety", "consult", "quiz", "result", "expect", "plan"];
-const ICONS = { hair: Waves, dandruff: Snowflake, acne: CircleDot, underarm: Droplets, heels: Footprints } as const;
-const TINT: Record<ConcernId, string> = { hair: "bg-hair", dandruff: "bg-dandruff", acne: "bg-acne", underarm: "bg-underarm", heels: "bg-heels" };
+const ICONS = { hair: Waves, dandruff: Snowflake, acne: CircleDot, underarm: Droplets, heels: Footprints, sleep: MoonStar } as const;
+const TINT: Record<ConcernId, string> = { hair: "bg-hair", dandruff: "bg-dandruff", acne: "bg-acne", underarm: "bg-underarm", heels: "bg-heels", sleep: "bg-sleep" };
 
 export function Compass() {
   const [screen, setScreen] = useState<Screen>("landing");
@@ -278,9 +278,9 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }
     // run once per mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (!p || !alt) return null;
+  if (!p) return null;
   if (searching) return <Finding />;
-  const gentlerAlt = isGentler(alt.id, p.id);
+  const gentlerAlt = !!alt && isGentler(alt.id, p.id);
   const altLabel = gentlerAlt ? "Gentler option" : "Another option";
   const good = [...p.goodToKnow.filter((g) => !(p.acid && /patch test first/i.test(g))), ...rec.tips, ...(p.acid ? [PATCH_TEST] : [])];
   return (
@@ -289,7 +289,7 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }
       <div className="stagger" key={p.id}>
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-highlight px-3 py-1 text-xs font-bold uppercase tracking-wide text-highlight-foreground">
-          <Check className="size-3.5" strokeWidth={3} />{useAlt ? (isGentler(p.id, alt.id) ? "Gentler option" : "Another option") : "Your match"}
+          <Check className="size-3.5" strokeWidth={3} />{useAlt ? (alt && isGentler(p.id, alt.id) ? "Gentler option" : "Another option") : "Your match"}
         </span>
         <h1 className="mt-3 text-3xl font-extrabold leading-tight">{p.name}</h1>
         <p className="mt-1 text-muted-foreground">{p.size}</p>
@@ -299,13 +299,13 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }
       <Card className="mt-3 border-caution/60"><h2 className="text-lg font-bold text-caution-ink">It may not suit you if</h2><List items={p.notFor} tone="caution" /></Card>
       <Card className="mt-3"><h2 className="text-lg font-bold">Good to know</h2><List items={good} /></Card>
       </div>
-      <details className="mt-3 rounded-[20px] border border-border bg-card p-5" key={alt.id}>
+      {alt && <details className="mt-3 rounded-[20px] border border-border bg-card p-5" key={alt.id}>
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold">
           {useAlt ? "Back to your first match" : altLabel} <ChevronDown className="size-5" />
         </summary>
         <p className="mt-2">{alt.name}, {alt.size}</p>
         <Btn variant="outline" className="mt-3" onClick={onToggleAlt}>{useAlt ? "Switch back to your first match" : gentlerAlt ? "Try the gentler option" : "Try this option instead"}</Btn>
-      </details>
+      </details>}
       <Sticky><Btn onClick={onNext}>See what to expect, week by week</Btn></Sticky>
     </div>
   );

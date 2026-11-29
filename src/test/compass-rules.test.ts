@@ -33,6 +33,13 @@ describe("Compass rules", () => {
     expect(r.tips.some((t) => t.includes("let it dry fully"))).toBe(true);
     expect(recommend("heels", { state: "dry", routine: "twice", feel: "fine" }).productId).toBe("urea20");
   });
+  it("sleep: always magnesium, with timing and health tips; hair can add a gummy", () => {
+    const s = recommend("sleep", { issue: "unwind", timing: "late", health: "yes" });
+    expect([s.productId, s.altId]).toEqual(["magnesium", ""]);
+    expect(s.tips.length).toBe(2);
+    expect(recommend("hair", { main: "fall", scalp: "calm", amount: "mild", gummy: "yes" }).tips.some((t) => t.includes("Biotin"))).toBe(true);
+    expect(recommend("hair", { main: "fall", scalp: "sensitive", amount: "mild", gummy: "yes" }).tips.some((t) => t.startsWith("Add Biotin"))).toBe(false);
+  });
   it("same before vs after expected-by week", () => {
     expect(responseKind("same", 8, 8)).toBe("same-ok");
     expect(responseKind("same", 9, 8)).toBe("same-late");

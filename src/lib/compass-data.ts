@@ -1,7 +1,7 @@
 // All Compass content and recommendation rules. Plain deterministic data, no AI.
 // Copy style: warm, second person, sentence case, British spelling, full stops on full sentences.
 export type Source = "page" | "illustrative";
-export type ConcernId = "hair" | "dandruff" | "acne" | "underarm" | "heels";
+export type ConcernId = "hair" | "dandruff" | "acne" | "underarm" | "heels" | "sleep";
 
 export interface Phase { from: number; to: number; title: string; text: string; source: Source }
 export interface Product {
@@ -44,10 +44,10 @@ export const PRODUCTS: Record<string, Product> = {
     ], expectedBy: 8, total: 16, pack: 5, acid: false,
   },
   biotin: {
-    id: "biotin", name: "Biotin Hair Gummies", size: "30 gummies", source: "page", url: URL,
+    id: "biotin", name: "Biotin Hair Gummies", size: "30 gummies", source: "page", url: "https://bebodywise.com/product/hair-health-gummies",
     howTo: ["Have one gummy a day.", "It's best taken after a meal."],
     notFor: ["You're nursing and haven't checked with your doctor yet.", "You've been advised to avoid supplements."],
-    goodToKnow: ["Nothing goes on your scalp.", "Results can take up to 3 months."],
+    goodToKnow: ["Nothing goes on your scalp.", "The product page suggests a 3-month routine for visible results.", "It's vegetarian, with no added refined sugar."],
     phases: gummyPhases("page"), expectedBy: 12, total: 24, pack: 4, acid: false,
   },
   postGummies: {
@@ -153,6 +153,17 @@ export const PRODUCTS: Record<string, Product> = {
       { from: 7, to: 12, title: "Easing off", text: "The product page suggests using it twice a day until the cracks and roughness visibly ease.", source: "page" },
     ], expectedBy: 4, total: 12, pack: 5, acid: true,
   },
+  magnesium: {
+    id: "magnesium", name: "5-in-1 Magnesium Gummies with Glycinate & Vitamin D3", size: "60 gummies (about 30 days)", source: "page", url: "https://bebodywise.com/product/magnesium-glycinate-gummies-60n",
+    howTo: ["Have 2 gummies after a meal.", "Take them 1 to 2 hours before bed.", "The product page suggests 3 months for the best results."],
+    notFor: ["You're pregnant, nursing or on regular medication and haven't checked with your doctor yet."],
+    goodToKnow: ["It has no added sugar. The mixed-berry sweetness comes from inulin, a prebiotic fibre.", "It's non-habit forming."],
+    phases: [
+      { from: 1, to: 4, title: "Building the routine", text: "Take it at the same time each evening. Changes to sleep are usually gradual.", source: "illustrative" },
+      { from: 5, to: 8, title: "Settling in", text: "Some people start to notice they unwind a little more easily.", source: "illustrative" },
+      { from: 9, to: 16, title: "A fair time to judge", text: "The product page suggests 3 to 4 months for a noticeable difference.", source: "page" },
+    ], expectedBy: 12, total: 16, pack: 4, acid: false,
+  },
 };
 
 export const PATCH_TEST = "Patch test first: dab a little on your inner arm and leave it for 12 to 24 hours. If you notice any redness or itching, it's best to skip it.";
@@ -173,6 +184,8 @@ export const CONCERNS: Concern[] = [
         { value: "calm", label: "It's usually fine" }, { value: "sensitive", label: "It can get itchy or sensitive" }] },
       { id: "amount", text: "How much hair would you say you're losing?", options: [
         { value: "mild", label: "A little more than usual" }, { value: "moderate", label: "Noticeably more than usual" }, { value: "heavy", label: "Quite a lot, and it's worrying me" }] },
+      { id: "gummy", text: "Would you also like a daily hair gummy?", options: [
+        { value: "yes", label: "Yes, I'd like one" }, { value: "no", label: "No, one product is enough" }] },
     ],
   },
   {
@@ -225,6 +238,18 @@ export const CONCERNS: Concern[] = [
         { value: "fine", label: "That's fine with me" }, { value: "sticky", label: "I'd rather avoid anything sticky" }] },
     ],
   },
+  {
+    id: "sleep", title: "Sleep and winding down", blurb: "Trouble switching off, or waking up tired",
+    redFlags: ["Loud snoring, gasping or pauses in your breathing while you sleep", "Sleeping badly most nights for 3 months or more", "Feeling very low or anxious most days, and it's affecting your sleep"],
+    questions: [
+      { id: "issue", text: "What's getting in the way of good sleep?", options: [
+        { value: "unwind", label: "It's hard to switch off at night" }, { value: "wake", label: "I wake up during the night" }, { value: "tired", label: "I sleep, but still wake up tired" }] },
+      { id: "timing", text: "When could you realistically take something in the evening?", options: [
+        { value: "early", label: "An hour or two before bed" }, { value: "late", label: "Usually just before I sleep" }] },
+      { id: "health", text: "Are you pregnant, nursing or taking any regular medication?", options: [
+        { value: "no", label: "No" }, { value: "yes", label: "Yes" }] },
+    ],
+  },
 ];
 
 /** Relative strength on skin or scalp (lower is gentler). "Gentler option" is offered only when it really is gentler. */
@@ -234,6 +259,7 @@ const STRENGTH: Record<string, number> = {
   ceramide: 1, salicylic: 2, bpo: 3,
   ua4flora: 1, ua4free: 1, ua6: 2,
   urea20: 1, urea30: 2,
+  magnesium: 0,
 };
 export const isGentler = (candidate: string, than: string) => (STRENGTH[candidate] ?? 9) < (STRENGTH[than] ?? 9);
 
@@ -272,6 +298,10 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
       productId = "hairSerum"; altId = "biotin";
       whys.push(`${said}, so a scalp serum can work right where it's needed.`, "Your scalp usually handles new products well, so a leave-in should suit you.");
     }
+    if (a["gummy"] === "yes" && (productId === "hairSerum" || productId === "frizzSerum")) {
+      whys.push("You'd also like a daily gummy, so we've suggested one to go alongside it.");
+      tips.push("Add Biotin Hair Gummies alongside your serum: one a day after a meal. The product page suggests 3 months for visible results.");
+    }
   } else if (concernId === "dandruff") {
     if (a["severity"] === "mild" || a["dry"] === "yes") {
       productId = "zpto"; altId = "keto";
@@ -290,6 +320,17 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
     else whys.push("Your skin usually feels comfortable after a shower, so it should handle a stronger wash.");
     if (straw) { productId = gentle ? "ceramide" : "salicylic"; altId = gentle ? "salicylic" : "ceramide"; }
     else { productId = gentle ? "ceramide" : "bpo"; altId = gentle ? "bpo" : "ceramide"; }
+  } else if (concernId === "sleep") {
+    productId = "magnesium"; altId = "";
+    whys.push(a["issue"] === "wake" ? "You mentioned waking up during the night, and the product page describes it as supporting restful sleep."
+      : a["issue"] === "tired" ? "You mentioned waking up tired, and the product page describes magnesium as helping to reduce tiredness and fatigue."
+      : "You find it hard to switch off at night, and the product page describes it as helping you unwind.");
+    if (a["timing"] === "early") whys.push("Taking it an hour or two before bed is exactly how it's meant to be used.");
+    else {
+      whys.push("You usually remember just before you sleep, so we've added a tip to make the timing easier.");
+      tips.push("Try pairing it with dinner: the product page suggests taking it after a meal, 1 to 2 hours before bed.");
+    }
+    if (a["health"] === "yes") tips.push("As you're pregnant, nursing or taking regular medication, please check with your doctor before starting.");
   } else if (concernId === "heels") {
     const strong = a["state"] === "deep" && a["routine"] === "twice";
     productId = strong ? "urea30" : "urea20"; altId = strong ? "urea20" : "urea30";
