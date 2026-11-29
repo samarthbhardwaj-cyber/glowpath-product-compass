@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Waves, Snowflake, CircleDot, Droplets, Moon, Sun, ShieldAlert, Check, ChevronDown } from "lucide-react";
+import { Waves, Snowflake, CircleDot, Droplets, Moon, Sun, ShieldAlert, Check, ChevronDown, Footprints } from "lucide-react";
 import {
   CONCERNS, PRODUCTS, PATCH_TEST, getConcern, isGentler, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
@@ -12,8 +12,8 @@ import { Dial } from "./Dial";
 
 type Screen = "landing" | "concerns" | "safety" | "consult" | "quiz" | "result" | "expect" | "plan";
 const ORDER: Screen[] = ["landing", "concerns", "safety", "consult", "quiz", "result", "expect", "plan"];
-const ICONS = { hair: Waves, dandruff: Snowflake, acne: CircleDot, underarm: Droplets } as const;
-const TINT: Record<ConcernId, string> = { hair: "bg-hair", dandruff: "bg-dandruff", acne: "bg-acne", underarm: "bg-underarm" };
+const ICONS = { hair: Waves, dandruff: Snowflake, acne: CircleDot, underarm: Droplets, heels: Footprints } as const;
+const TINT: Record<ConcernId, string> = { hair: "bg-hair", dandruff: "bg-dandruff", acne: "bg-acne", underarm: "bg-underarm", heels: "bg-heels" };
 
 export function Compass() {
   const [screen, setScreen] = useState<Screen>("landing");

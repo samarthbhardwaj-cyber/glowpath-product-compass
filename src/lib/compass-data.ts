@@ -1,6 +1,6 @@
 // All Compass content and recommendation rules. Plain deterministic data, no AI.
 export type Source = "page" | "illustrative";
-export type ConcernId = "hair" | "dandruff" | "acne" | "underarm";
+export type ConcernId = "hair" | "dandruff" | "acne" | "underarm" | "heels";
 
 export interface Phase { from: number; to: number; title: string; text: string; source: Source }
 export interface Product {
@@ -128,6 +128,28 @@ export const PRODUCTS: Record<string, Product> = {
     goodToKnow: [acidNote, "Results within about 3 months, and they vary."],
     phases: underarmPhases("page", "Never use on broken or irritated skin."), expectedBy: 8, total: 12, pack: 10, acid: true,
   },
+  urea20: {
+    id: "urea20", name: "20% Urea Foot Roll On", size: "75 ml", source: "page", url: "https://bebodywise.com/product/20-urea-roll-on-75ml",
+    howTo: ["Clean your feet and pat them dry.", "Roll it on, massage gently, and let it dry fully.", "Use it daily. The product page suggests 3 months for best results."],
+    notFor: ["Cracks that bleed or are open", "Skin that reacts to menthol or fragrance (both are in it)"],
+    goodToKnow: ["Patch test on your forearm for 15 to 20 minutes first (no longer than 30). Wash it off if it itches, burns or goes red.", "Made with 20% urea, lactic acid and vitamin E."],
+    phases: [
+      { from: 1, to: 2, title: "Softer skin first", text: "Skin usually feels softer before the cracks look any different.", source: "illustrative" },
+      { from: 3, to: 8, title: "Roughness and small cracks ease", text: "Check the edges of your heels in the same light each week.", source: "illustrative" },
+      { from: 9, to: 12, title: "The real read", text: "The product page suggests daily use for 3 months.", source: "page" },
+    ], expectedBy: 4, total: 12, pack: 8, acid: false,
+  },
+  urea30: {
+    id: "urea30", name: "30% Urea Foot Roll On", size: "50 ml", source: "page", url: "https://bebodywise.com/product/30-urea-foot-roll-on",
+    howTo: ["Clean your feet and pat them dry.", "Roll it on, massage gently, and let it dry fully.", "Use it twice a day until cracks and roughness visibly reduce."],
+    notFor: ["Cracks that bleed or are open", "Mild dryness without cracks (the 20% is enough)"],
+    goodToKnow: ["Made for severe dryness and deep cracks: 30% urea with lactic and glycolic acids.", "The product page describes a zero-grease, non-sticky feel."],
+    phases: [
+      { from: 1, to: 2, title: "Hard skin softens", text: "Thick, hard skin usually softens first.", source: "illustrative" },
+      { from: 3, to: 6, title: "Cracks look smaller", text: "Check your deepest crack in the same light each week.", source: "illustrative" },
+      { from: 7, to: 12, title: "Ease off once it's better", text: "The page says to use it twice a day until cracks and roughness visibly reduce.", source: "page" },
+    ], expectedBy: 4, total: 12, pack: 5, acid: true,
+  },
 };
 
 export const PATCH_TEST = "Patch test: dab a little on your inner arm, leave it to dry for 12 to 24 hours. Skip it if you see redness or itching.";
@@ -188,6 +210,18 @@ export const CONCERNS: Concern[] = [
         { value: "scent", label: "A light scent" }, { value: "free", label: "Fragrance free" }] },
     ],
   },
+  {
+    id: "heels", title: "Dry or cracked heels", blurb: "Rough skin, cracks, or both",
+    redFlags: ["Cracks that bleed, ooze, or look red, warm and swollen", "Diabetes or poor circulation, along with cracks or sores on my feet", "Foot pain that makes it hard to walk"],
+    questions: [
+      { id: "state", text: "What do your heels look like?", options: [
+        { value: "dry", label: "Dry and rough, no real cracks" }, { value: "cracked", label: "Visible cracks" }, { value: "deep", label: "Deep cracks and thick, hard skin" }] },
+      { id: "routine", text: "How often can you realistically put something on your feet?", options: [
+        { value: "once", label: "Once a day, at bedtime" }, { value: "twice", label: "Twice a day is fine" }] },
+      { id: "feel", text: "How do you feel about products that leave a film on your skin?", options: [
+        { value: "fine", label: "I don't mind" }, { value: "sticky", label: "I can't stand anything sticky" }] },
+    ],
+  },
 ];
 
 /** Relative strength on skin or scalp (lower is gentler). "Gentler option" is offered only when it really is gentler. */
@@ -196,6 +230,7 @@ const STRENGTH: Record<string, number> = {
   zpto: 1, keto: 2,
   ceramide: 1, salicylic: 2, bpo: 3,
   ua4flora: 1, ua4free: 1, ua6: 2,
+  urea20: 1, urea30: 2,
 };
 export const isGentler = (candidate: string, than: string) => (STRENGTH[candidate] ?? 9) < (STRENGTH[than] ?? 9);
 
@@ -255,6 +290,21 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
     else whys.push(`After a bath your skin feels ${lc(L("after"))}, so it can take a stronger wash.`);
     if (straw) { productId = gentle ? "ceramide" : "salicylic"; altId = gentle ? "salicylic" : "ceramide"; }
     else { productId = gentle ? "ceramide" : "bpo"; altId = gentle ? "bpo" : "ceramide"; }
+  } else if (concernId === "heels") {
+    const strong = a["state"] === "deep" && a["routine"] === "twice";
+    productId = strong ? "urea30" : "urea20"; altId = strong ? "urea20" : "urea30";
+    if (strong) whys.push("You have deep cracks and thick skin, which the 30% is made for.", "You can manage twice a day, which is how the 30% is meant to be used.");
+    else if (a["state"] === "deep") {
+      whys.push("You have deep cracks, but the 30% is meant for twice a day.", "A once-a-day product you actually use beats a stronger one you skip, so we started with the 20%.");
+      tips.push("If the cracks are still deep after about 4 weeks and you can manage twice a day, the 30% is the stronger option.");
+    } else {
+      whys.push(a["state"] === "dry" ? "Your heels are dry and rough without real cracks, so the everyday 20% is enough." : "You have visible cracks, which the 20% is made for.");
+      whys.push(a["routine"] === "once" ? "It's meant for once a day, which fits your routine." : "It only needs once a day, so it's easy to keep up.");
+    }
+    if (a["feel"] === "sticky") {
+      whys.push(strong ? "You dislike sticky products, and the page describes this one as zero grease." : "You dislike sticky products, so we'll help you use it without the mess.");
+      tips.push("Apply it at bedtime and let it dry fully before your feet touch the floor, socks or sheets. It transfers while it's still wet.");
+    }
   } else {
     const gentle = a["reaction"] !== "fine" || a["removal"] === "shave";
     const four = a["scent"] === "free" ? "ua4free" : "ua4flora";

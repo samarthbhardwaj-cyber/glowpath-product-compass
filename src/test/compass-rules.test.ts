@@ -26,6 +26,13 @@ describe("Compass rules", () => {
     expect(recommend("underarm", { goal: "both", reaction: "fine", removal: "wax", scent: "scent" }).productId).toBe("ua6");
     expect(recommend("underarm", { goal: "odour", reaction: "fine", removal: "wax", scent: "scent" }).productId).toBe("ua4flora");
   });
+  it("heels: deep cracks + twice a day gets 30%, otherwise the once-a-day 20%", () => {
+    expect(recommend("heels", { state: "deep", routine: "twice", feel: "fine" }).productId).toBe("urea30");
+    const r = recommend("heels", { state: "deep", routine: "once", feel: "sticky" });
+    expect([r.productId, r.altId]).toEqual(["urea20", "urea30"]);
+    expect(r.tips.some((t) => t.includes("let it dry fully"))).toBe(true);
+    expect(recommend("heels", { state: "dry", routine: "twice", feel: "fine" }).productId).toBe("urea20");
+  });
   it("same before vs after expected-by week", () => {
     expect(responseKind("same", 8, 8)).toBe("same-ok");
     expect(responseKind("same", 9, 8)).toBe("same-late");
