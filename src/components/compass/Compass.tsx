@@ -1,12 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Waves, Snowflake, CircleDot, Droplets, Moon, Sun, ShieldAlert, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, CalendarCheck2, Check, ChevronDown, CircleDot, Compass as CompassIcon, Droplets, Moon, Quote, ShieldAlert, ShieldCheck, Snowflake, Sun, Waves } from "lucide-react";
 import {
   CONCERNS, PRODUCTS, PATCH_TEST, getConcern, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
 } from "@/lib/compass-data";
 import { loadPlan, savePlan, newPlan, weekOf, setWeek, type Plan } from "@/lib/compass-store";
 import { cn } from "@/lib/utils";
-import { Btn, Card, ExtBtn, Sticky, SourceBadge, BackLink, CONSULT_URL } from "./ui";
+import { Btn, Card, ExtBtn, Sticky, BackLink, CONSULT_URL } from "./ui";
 import { Timeline } from "./Timeline";
 
 type Screen = "landing" | "concerns" | "safety" | "consult" | "quiz" | "result" | "expect" | "plan";
@@ -44,6 +44,7 @@ export function Compass() {
     setConcern("hair"); setRec(r); setPlan(newPlan("hair", r, r.productId, 2)); go("plan");
   };
   const startOver = () => { setPlan(null); setAnswers({}); setQi(0); setRec(null); setUseAlt(false); go("landing"); };
+  const pickConcern = (c: ConcernId) => { setConcern(c); setAnswers({}); setQi(0); go("safety"); };
 
   return (
     <div className="min-h-screen bg-background text-foreground" data-ready={ready ? "true" : undefined}>
@@ -58,9 +59,9 @@ export function Compass() {
           </button>
         </header>
         <main key={screen + qi} className="animate-screen flex-1 pb-4">
-          {screen === "landing" && <Landing onStart={() => go("concerns")} onDemo={startDemo} />}
-          {screen === "concerns" && <Concerns onBack={() => go("landing")} onPick={(c) => { setConcern(c); setAnswers({}); setQi(0); go("safety"); }} />}
-          {screen === "safety" && <Safety concern={concern} onBack={() => go("concerns")} onFlag={() => go("consult")} onOk={() => go("quiz")} />}
+          {screen === "landing" && <Landing onPick={pickConcern} onDemo={startDemo} />}
+          {screen === "concerns" && <Concerns onBack={() => go("landing")} onPick={pickConcern} />}
+          {screen === "safety" && <Safety concern={concern} onBack={() => go("landing")} onFlag={() => go("consult")} onOk={() => go("quiz")} />}
           {screen === "consult" && <Consult onBack={() => go("safety")} />}
           {screen === "quiz" && (
             <Quiz concern={concern} index={qi} answers={answers}
@@ -97,30 +98,123 @@ function Empty({ onStart }: { onStart: () => void }) {
   return <Card><h2 className="text-xl font-bold">Nothing here yet</h2><p className="mt-2 text-muted-foreground">Answer a few questions to get your match.</p><Btn className="mt-4" onClick={onStart}>Find what's right for you</Btn></Card>;
 }
 
-function Landing({ onStart, onDemo }: { onStart: () => void; onDemo: () => void }) {
+const STORIES = [
+  { quote: "I finally understood that week two wasn't the deadline. Seeing the full timeline stopped me from giving up early.", context: "Hair care · Week 3 check-in" },
+  { quote: "The match explained why it suited my sensitive scalp, not just what to buy. That made the choice feel considered.", context: "Scalp care · Product match" },
+  { quote: "When my skin felt irritated, the weekly check-in gave me a calm, clear next step instead of more guesswork.", context: "Body care · Weekly check-in" },
+];
+
+function Landing({ onPick, onDemo }: { onPick: (c: ConcernId) => void; onDemo: () => void }) {
+  const scrollToHelp = () => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("help")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  };
   return (
-    <div className="pt-4">
-      <h1 className="text-[2.5rem] font-extrabold leading-[1.05]">Pick the right one. Know what to expect. <span className="text-primary">Don't quit too soon.</span></h1>
-      <p className="mt-4 text-lg text-muted-foreground">Most hair and skin products get judged too early, or the wrong one gets picked to begin with.</p>
-      <Card className="mt-8">
-        <div className="flex justify-between text-sm font-semibold">
-          <span className="text-destructive">Most people quit here</span>
-          <span className="text-success-ink">Results start to show</span>
+    <div className="pb-8">
+      <section className="pt-6" aria-labelledby="landing-title">
+        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">
+          <CompassIcon className="size-4 text-primary" /> Concept for Be Bodywise
         </div>
-        <div className="mt-3 grid grid-cols-12 gap-1" aria-label="Week 1 to week 12">
-          {Array.from({ length: 12 }, (_, i) => (
-            <div key={i} className={cn("h-3 rounded-full", i === 0 ? "bg-destructive" : i >= 7 ? "bg-success" : "bg-border")} />
+        <h1 id="landing-title" className="mt-5 text-[2.75rem] font-extrabold leading-[1.02]">
+          The right product is only <span className="text-primary">the beginning.</span>
+        </h1>
+        <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+          Compass helps you choose one hair or skin product, understand what progress should look like, and know what to do next.
+        </p>
+        <div className="mt-7 grid gap-2">
+          <Btn onClick={scrollToHelp}>Find what's right for you <ArrowRight className="size-5" /></Btn>
+          <Btn variant="ghost" onClick={onDemo}>Explore a demo plan at week 3</Btn>
+        </div>
+
+        <div className="mt-8 overflow-hidden rounded-[28px] bg-feature p-5 text-feature-foreground shadow-card">
+          <div className="flex items-start justify-between gap-4">
+            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-feature-foreground/60">Your Compass</p><p className="mt-1 font-heading text-xl font-bold">A routine you can read.</p></div>
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground"><CalendarCheck2 className="size-5" /></span>
+          </div>
+          <div className="mt-7 grid grid-cols-12 gap-1.5" aria-label="An illustrative twelve-week product timeline">
+            {Array.from({ length: 12 }, (_, i) => <span key={i} className={cn("h-2.5 rounded-full", i < 3 ? "bg-primary" : i < 8 ? "bg-feature-foreground/25" : "bg-feature-foreground/50")} />)}
+          </div>
+          <div className="mt-3 flex items-end justify-between gap-3">
+            <div><p className="text-2xl font-extrabold">Week 3</p><p className="mt-1 text-sm text-feature-foreground/70">Early days. Keep going.</p></div>
+            <p className="text-right text-xs font-semibold text-feature-foreground/70">Next read<br />Week 8–12</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-12" aria-labelledby="how-title">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Meet Compass</p>
+        <h2 id="how-title" className="mt-2 text-3xl font-extrabold leading-tight">Less guessing. More useful follow-through.</h2>
+        <div className="mt-5 space-y-3">
+          {[
+            ["01", "Match", "One product chosen from your answers, with a plain-English reason and a gentler option."],
+            ["02", "Expect", "A week-by-week timeline, so a slow start doesn't look like a failed product."],
+            ["03", "Check in", "A weekly pulse on progress, with practical next steps when things change."],
+          ].map(([number, title, text]) => (
+            <div key={number} className="flex gap-4 border-t border-border py-4 first:border-t-0 first:pt-0">
+              <span className="font-heading text-sm font-extrabold text-primary">{number}</span>
+              <div><h3 className="text-lg font-bold">{title}</h3><p className="mt-1 leading-relaxed text-muted-foreground">{text}</p></div>
+            </div>
           ))}
         </div>
-        <div className="mt-2 flex justify-between text-xs text-muted-foreground"><span>Week 1</span><span>Week 8–12</span></div>
-      </Card>
-      <ul className="mt-6 space-y-2 text-muted-foreground">
-        <li><b className="text-foreground">Match:</b> one right product, with the reason.</li>
-        <li><b className="text-foreground">Expect:</b> what each week should look like.</li>
-        <li><b className="text-foreground">Check in:</b> one tap a week, with safe next steps.</li>
-      </ul>
-      <Btn className="mt-8" onClick={onStart}>Find what's right for you</Btn>
-      <Btn variant="ghost" className="mt-2" onClick={onDemo}>Skip ahead: see a plan at week 3</Btn>
+      </section>
+
+      <section id="help" className="mt-10 scroll-mt-4 rounded-[28px] bg-secondary p-5" aria-labelledby="help-title">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Start here</p>
+        <h2 id="help-title" className="mt-2 text-3xl font-extrabold leading-tight">What would you like help with?</h2>
+        <p className="mt-2 text-muted-foreground">Choose one concern. We'll check for red flags before asking anything else.</p>
+        <div className="mt-5 grid gap-3">
+          {CONCERNS.map((c) => {
+            const Icon = ICONS[c.id];
+            return (
+              <button key={c.id} onClick={() => onPick(c.id)}
+                className="flex min-h-[84px] items-center gap-3 rounded-[20px] border border-border bg-card p-4 text-left shadow-card transition-colors duration-200 hover:border-primary focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50">
+                <span className={cn("grid size-11 shrink-0 place-items-center rounded-2xl", TINT[c.id])}><Icon className="size-5" strokeWidth={1.75} /></span>
+                <span className="min-w-0 flex-1"><span className="block font-bold">{c.title}</span><span className="mt-0.5 block text-sm text-muted-foreground">{c.blurb}</span></span>
+                <ArrowRight className="size-5 shrink-0 text-primary" />
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section id="about" className="mt-12 scroll-mt-4" aria-labelledby="about-title">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">About us</p>
+        <h2 id="about-title" className="mt-2 text-3xl font-extrabold leading-tight">Wellness needs more than a checkout button.</h2>
+        <p className="mt-4 leading-relaxed text-muted-foreground">Compass is a concept built for the Mosaic Fellowship application. It explores what happens when product guidance continues after someone buys.</p>
+        <div className="mt-5 grid gap-3">
+          <Card>
+            <span className="grid size-11 place-items-center rounded-2xl bg-accent"><ShieldCheck className="size-5 text-primary" /></span>
+            <h3 className="mt-4 text-xl font-bold">Mosaic Wellness</h3>
+            <p className="mt-2 leading-relaxed text-muted-foreground">The Indian health and wellness company behind Be Bodywise, building digital-first brands around everyday health concerns.</p>
+          </Card>
+          <Card>
+            <span className="grid size-11 place-items-center rounded-2xl bg-accent"><Waves className="size-5 text-primary" /></span>
+            <h3 className="mt-4 text-xl font-bold">Be Bodywise</h3>
+            <p className="mt-2 leading-relaxed text-muted-foreground">Mosaic Wellness's women's wellness brand, focused on science-led care for hair, skin and intimate health.</p>
+          </Card>
+        </div>
+        <p className="mt-4 border-l-2 border-primary pl-4 text-sm leading-relaxed text-muted-foreground">This independent prototype uses the Be Bodywise name as text only. It is not affiliated with or endorsed by Mosaic Wellness or Be Bodywise.</p>
+      </section>
+
+      <section id="stories" className="mt-12 scroll-mt-4" aria-labelledby="stories-title">
+        <div className="flex items-center gap-2"><Quote className="size-4 text-primary" /><p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Reviews</p></div>
+        <h2 id="stories-title" className="mt-2 text-3xl font-extrabold leading-tight">What better follow-through could feel like.</h2>
+        <p className="mt-3 rounded-2xl bg-muted p-3 text-sm font-semibold text-muted-foreground">Illustrative stories, not real customer testimonials.</p>
+        <div className="mt-4 space-y-3">
+          {STORIES.map((story) => (
+            <figure key={story.context} className="rounded-[20px] border border-border bg-card p-5 shadow-card">
+              <blockquote className="font-heading text-lg font-semibold leading-relaxed">“{story.quote}”</blockquote>
+              <figcaption className="mt-4 text-sm font-semibold text-primary">{story.context}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-10 rounded-[28px] bg-accent p-6 text-center" aria-labelledby="final-cta-title">
+        <h2 id="final-cta-title" className="text-2xl font-extrabold">Ready to find your starting point?</h2>
+        <p className="mt-2 text-muted-foreground">One concern. A few answers. A plan you can actually follow.</p>
+        <Btn className="mt-5" onClick={scrollToHelp}>Choose my concern <ArrowRight className="size-5" /></Btn>
+      </section>
     </div>
   );
 }
