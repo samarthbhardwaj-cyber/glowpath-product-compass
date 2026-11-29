@@ -26,6 +26,15 @@ describe("Compass rules", () => {
     expect(recommend("underarm", { goal: "both", reaction: "fine", removal: "wax", scent: "scent" }).productId).toBe("ua6");
     expect(recommend("underarm", { goal: "odour", reaction: "fine", removal: "wax", scent: "scent" }).productId).toBe("ua4flora");
   });
+  it("underarm: fragrance-free is always respected; shaving/waxing tips only when relevant", () => {
+    const free = recommend("underarm", { goal: "both", reaction: "fine", removal: "wax", scent: "free" });
+    expect(free.productId).toBe("ua4free");
+    expect(free.tips.some((t) => t.includes("waxing"))).toBe(true);
+    expect(free.tips.some((t) => t.includes("shaving"))).toBe(false);
+    const six = recommend("underarm", { goal: "both", reaction: "fine", removal: "rarely", scent: "scent" });
+    expect(six.productId).toBe("ua6");
+    expect(six.tips.some((t) => /shaving|waxing/.test(t))).toBe(false);
+  });
   it("heels: deep cracks + twice a day gets 30%, otherwise the once-a-day 20%", () => {
     expect(recommend("heels", { state: "deep", routine: "twice", feel: "fine" }).productId).toBe("urea30");
     const r = recommend("heels", { state: "deep", routine: "once", feel: "sticky" });

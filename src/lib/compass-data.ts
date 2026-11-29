@@ -27,7 +27,7 @@ const underarmPhases = (src: Source, first: string): Phase[] => [
 ];
 const acidNote = "It contains an exfoliating acid, so it's worth doing a quick patch test first.";
 const keepGoing = "Bumps can come back if you stop, so it's worth keeping it in your routine once it's working.";
-const underarmHow = ["Roll it onto clean, dry underarms once a day.", "After shaving, wait 10 to 15 minutes before applying.", "After waxing, wait 6 to 12 hours before applying."];
+const underarmHow = ["Roll it onto clean, dry underarms once a day.", "Let it dry fully before dressing."];
 
 export const PRODUCTS: Record<string, Product> = {
   hairSerum: {
@@ -351,11 +351,18 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
     } else if (a["goal"] === "odour") {
       productId = four; altId = "ua6";
       whys.push("For odour on its own, the 4% is all you need.");
+    } else if (a["scent"] === "free") {
+      // The 6% only comes in a light Flora scent, so a fragrance-free preference wins.
+      productId = "ua4free"; altId = "ua6";
+      whys.push("Your skin usually handles new products well, but the stronger 6% only comes with a light scent, so we've picked the fragrance-free 4%.");
     } else {
       productId = "ua6"; altId = four;
       whys.push("Your skin usually handles new products well, so it should be comfortable with the 6%.");
     }
-    whys.push(a["scent"] === "free" ? "We've picked the fragrance-free version, as you prefer." : "We've picked the version with a light scent, as you prefer.");
+    if (productId !== "ua6") whys.push(a["scent"] === "free" ? "We've picked the fragrance-free version, as you prefer." : "We've picked the version with a light scent, as you prefer.");
+    else whys.push("It comes with a light scent, which you said you like.");
+    if (a["removal"] === "shave") tips.push("After shaving, wait 10 to 15 minutes before applying.");
+    if (a["removal"] === "wax") tips.push("After waxing, wait 6 to 12 hours before applying.");
   }
   return { productId, altId, whys, tips, consultNudge };
 }
