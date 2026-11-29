@@ -106,10 +106,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// Runs before first paint: apply the saved or system theme, and mark returning visitors
+// (who have a saved plan) so the landing page doesn't flash before their plan appears.
+const PRE_PAINT = `(function(){try{var d=document.documentElement,t=localStorage.getItem('compass.theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark');if(localStorage.getItem('compass.plan.v1'))d.setAttribute('data-returning','');}catch(e){}})();`;
+
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
         <HeadContent />
       </head>
       <body>

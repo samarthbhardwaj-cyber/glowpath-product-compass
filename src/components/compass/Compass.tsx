@@ -37,7 +37,9 @@ export function Compass() {
     setDark(d);
     setReady(true);
   }, []);
-  useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
+  // Only sync the theme once the saved value is loaded, so startup never flashes the wrong theme.
+  useEffect(() => { if (ready) document.documentElement.classList.toggle("dark", dark); }, [dark, ready]);
+  useEffect(() => { if (ready) document.documentElement.removeAttribute("data-returning"); }, [ready]);
   useEffect(() => { window.scrollTo({ top: 0 }); }, [screen, qi]);
 
   const setPlan = (p: Plan | null) => { setPlanState(p); savePlan(p); };

@@ -238,6 +238,9 @@
 @utility animate-search { animation: search 1600ms cubic-bezier(0.3, 0.7, 0.3, 1) both; transform-origin: 50% 50%; }
 
 /* Faint dotted "map paper" behind everything. */
+/* Returning visitors: hold the screen until their saved plan is loaded (see PRE_PAINT in __root). */
+html[data-returning] main { visibility: hidden; }
+
 @layer base {
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body { overflow-x: clip; }
