@@ -190,6 +190,15 @@ export const CONCERNS: Concern[] = [
   },
 ];
 
+/** Relative strength on skin or scalp (lower is gentler). "Gentler option" is offered only when it really is gentler. */
+const STRENGTH: Record<string, number> = {
+  biotin: 0, postGummies: 0, frizzSerum: 0, hairSerum: 1,
+  zpto: 1, keto: 2,
+  ceramide: 1, salicylic: 2, bpo: 3,
+  ua4flora: 1, ua4free: 1, ua6: 2,
+};
+export const isGentler = (candidate: string, than: string) => (STRENGTH[candidate] ?? 9) < (STRENGTH[than] ?? 9);
+
 export type Answers = Record<string, string>;
 export interface Recommendation { productId: string; altId: string; whys: string[]; tips: string[]; consultNudge: boolean }
 

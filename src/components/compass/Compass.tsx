@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Waves, Snowflake, CircleDot, Droplets, Moon, Sun, ShieldAlert, Check, ChevronDown } from "lucide-react";
 import {
-  CONCERNS, PRODUCTS, PATCH_TEST, getConcern, recommend, responseKind, showConsult, currentPhase, nextPhase,
+  CONCERNS, PRODUCTS, PATCH_TEST, getConcern, isGentler, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
 } from "@/lib/compass-data";
 import { loadPlan, savePlan, newPlan, weekOf, setWeek, type Plan } from "@/lib/compass-store";
@@ -280,6 +280,7 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }
   }, []);
   if (!p || !alt) return null;
   if (searching) return <Finding />;
+  const altLabel = isGentler(alt.id, p.id) ? "Gentler option" : "Other option";
   const good = [...p.goodToKnow.filter((g) => !(p.acid && /patch test first/i.test(g))), ...rec.tips, ...(p.acid ? [PATCH_TEST] : [])];
   return (
     <div>
@@ -287,7 +288,7 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }
       <div className="stagger" key={p.id}>
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-highlight px-3 py-1 text-xs font-bold uppercase tracking-wide text-highlight-foreground">
-          <Check className="size-3.5" strokeWidth={3} />{useAlt ? "Gentler option" : "Your match"}
+          <Check className="size-3.5" strokeWidth={3} />{useAlt ? (isGentler(p.id, alt.id) ? "Gentler option" : "Other option") : "Your match"}
         </span>
         <h1 className="mt-3 text-3xl font-extrabold leading-tight">{p.name}</h1>
         <p className="mt-1 text-muted-foreground">{p.size}</p>
@@ -299,10 +300,10 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }
       </div>
       <details className="mt-3 rounded-[20px] border border-border bg-card p-5" key={alt.id}>
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-bold">
-          {useAlt ? "Back to the first match" : "Gentler option"} <ChevronDown className="size-5" />
+          {useAlt ? "Back to the first match" : altLabel} <ChevronDown className="size-5" />
         </summary>
         <p className="mt-2">{alt.name}, {alt.size}</p>
-        <Btn variant="outline" className="mt-3" onClick={onToggleAlt}>{useAlt ? "Use the first match" : "Use the gentler option"}</Btn>
+        <Btn variant="outline" className="mt-3" onClick={onToggleAlt}>{useAlt ? "Use the first match" : `Use the ${altLabel.toLowerCase()}`}</Btn>
       </details>
       <Sticky><Btn onClick={onNext}>What to expect, week by week</Btn></Sticky>
     </div>
@@ -429,9 +430,10 @@ function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onUndo }: { ki
   const p = PRODUCTS[plan.productId]!;
   const alt = PRODUCTS[plan.altId];
   const next = nextPhase(p, week);
-  const consultOn = showConsult(kind, prev, !!alt, week, p.expectedBy);
+  const softer = alt && isGentler(alt.id, p.id) ? alt : undefined;
+  const consultOn = showConsult(kind, prev, !!softer, week, p.expectedBy);
   const consult = consultOn ? <ExtBtn href={CONSULT_URL}>Open Be Bodywise to book a consult</ExtBtn> : null;
-  const gentler = alt && <Btn onClick={onSwitch}>Switch to the gentler option: {alt.name}</Btn>;
+  const gentler = softer && <Btn onClick={onSwitch}>Switch to the gentler option: {softer.name}</Btn>;
   const fairTrial = consultOn && kind === "same-late";
   const content: Record<ResponseKind, { title: string; tone: string; body: ReactNode; actions?: ReactNode }> = {
     better: { title: "Good sign, keep going", tone: "border-success", body: next ? `Next milestone, around week ${next.from}: ${next.title.toLowerCase()}.` : "You're in the final stretch. Keep it steady." },
@@ -440,9 +442,9 @@ function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onUndo }: { ki
       body: fairTrial ? "You have given it a fair trial. It may be the wrong fit or something underneath, and a short consult can save you another pack."
         : "Check you have used it as directed, give it a few more weeks, or try the other variant.",
       actions: <>{alt && <Btn onClick={onSwitch}>Try the other variant: {alt.name}</Btn>}{consult}</> },
-    worse: { title: "Ease off, do not push through", tone: "border-caution", body: "A short flare-up can happen early. Use it every other day for a week, or try the gentler option.", actions: <>{gentler}{consult}</> },
+    worse: { title: "Ease off, do not push through", tone: "border-caution", body: softer ? "A short flare-up can happen early. Use it every other day for a week, or try the gentler option." : "A short flare-up can happen early. Use it every other day for a week and keep checking in.", actions: <>{gentler}{consult}</> },
     irritated: { title: "Pause it for now", tone: "border-destructive", body: (
-      <ul className="list-disc space-y-1 pl-5"><li>Stop using it.</li><li>Rinse with plain water.</li><li>Put nothing strong on top.</li><li>Once your skin is calm, restart with a gentler option or use it less often.</li></ul>
+      <ul className="list-disc space-y-1 pl-5"><li>Stop using it.</li><li>Rinse with plain water.</li><li>Put nothing strong on top.</li><li>{softer ? "Once your skin is calm, restart with the gentler option or use it less often." : "Once your skin is calm, restart by using it less often."}</li></ul>
     ), actions: <>{gentler}{consult}</> },
   };
   const c = content[kind];
