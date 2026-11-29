@@ -359,6 +359,7 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
   const alt = PRODUCTS[plan.altId];
   const [note, setNote] = useState("");
   const [response, setResponse] = useState<{ kind: ResponseKind; prev: CheckStatus | undefined } | null>(null);
+  const [switched, setSwitched] = useState<{ from: string; before: Plan } | null>(null);
   if (!p) return null;
   const week = weekOf(plan);
   const phase = currentPhase(p, week);
@@ -367,20 +368,37 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
 
   const checkIn = (status: CheckStatus) => {
     setPlan({ ...plan, checkins: [...plan.checkins, { week, status, note: note.trim().slice(0, 140), at: Date.now() }] });
-    setNote(""); setResponse({ kind: responseKind(status, week, p.expectedBy), prev: last?.status });
+    setNote(""); setResponse({ kind: responseKind(status, week, p.expectedBy), prev: last?.status }); setSwitched(null);
+  };
+  const toTop = () => {
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
   };
   const switchAlt = () => {
     if (!alt) return;
+    setSwitched({ from: p.name, before: plan });
     setPlan({ ...plan, productId: plan.altId, altId: plan.productId, startedAt: Date.now(), offsetWeeks: 0, checkins: [] });
     setResponse(null);
+    toTop();
   };
-  const jump = (w: number) => { setPlan(setWeek(plan, Math.max(1, Math.min(w, p.total + 4)))); setResponse(null); };
-  const resetDemo = () => { setPlan({ ...plan, startedAt: Date.now(), offsetWeeks: 0, checkins: [] }); setResponse(null); };
+  const undoSwitch = () => { if (switched) { setPlan(switched.before); setSwitched(null); setResponse(null); } };
+  const jump = (w: number) => { setPlan(setWeek(plan, Math.max(1, Math.min(w, p.total + 4)))); setResponse(null); setSwitched(null); };
+  const resetDemo = () => { setPlan({ ...plan, startedAt: Date.now(), offsetWeeks: 0, checkins: [] }); setResponse(null); setSwitched(null); };
 
   return (
     <div>
       <p className="text-sm font-semibold text-primary">Your plan</p>
       <h1 className="mt-1 text-3xl font-extrabold leading-tight">{p.name}</h1>
+      {switched && (
+        <div key={p.id} className="animate-rise mt-4 rounded-[20px] border-2 border-primary bg-accent p-4" role="status">
+          <p className="font-bold">You've switched to {p.name}</p>
+          <p className="mt-1 text-sm text-muted-foreground">Your plan starts again from week 1, with a timeline for this product. Your check-ins for {switched.from} have been cleared.</p>
+          <div className="mt-2 flex gap-2">
+            <Btn variant="outline" className="min-h-11 w-auto px-4 text-sm" onClick={undoSwitch}>Undo</Btn>
+            <Btn variant="ghost" className="min-h-11 w-auto px-4 text-sm" onClick={() => setSwitched(null)}>Got it</Btn>
+          </div>
+        </div>
+      )}
       <Card className="mt-4">
         <Dial total={p.total} from={1} week={Math.min(week, p.total)} label={`Week ${week} of about ${p.total}`}
           marks={[{ week: p.expectedBy, label: `First signs: week ${p.expectedBy}` }]}
