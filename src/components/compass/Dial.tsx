@@ -81,12 +81,10 @@ export function Dial({ total, week, from = 1, seg, marks = [], label, children }
           const tm = (m.week - 1) / total;
           const [x0, y0] = point(tm, R - 13);
           const [x1, y1] = point(tm, R + 13);
-          const [tx, ty] = point(tm, R + 22);
-          const anchor = tx < CX - 20 ? "end" : tx > CX + 20 ? "start" : "middle";
           return (
             <g key={m.label}>
-              <line x1={x0} y1={y0} x2={x1} y2={y1} className="stroke-foreground" strokeWidth={2} strokeLinecap="round" />
-              <text x={tx} y={ty} textAnchor={anchor} className="fill-muted-foreground text-[10px] font-semibold">{m.label}</text>
+              <title>{m.label}</title>
+              <line x1={x0} y1={y0} x2={x1} y2={y1} className="stroke-foreground" strokeWidth={2.5} strokeLinecap="round" />
             </g>
           );
         })}
