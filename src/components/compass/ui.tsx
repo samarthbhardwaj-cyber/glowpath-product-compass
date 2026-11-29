@@ -32,7 +32,7 @@ export function ExtBtn({ href, children, variant = "outline" }: { href: string; 
   );
 }
 export function Sticky({ children }: { children: ReactNode }) {
-  return <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-border bg-background/95 px-5 py-3 backdrop-blur-sm">{children}</div>;
+  return <div className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-border bg-background/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm">{children}</div>;
 }
 export function SourceBadge({ source }: { source: Source }) {
   return source === "page" ? (

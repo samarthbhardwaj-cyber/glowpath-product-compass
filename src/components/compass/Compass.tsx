@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Waves, Snowflake, CircleDot, Droplets, Moon, Sun, ShieldAlert, Check, ChevronDown, Footprints } from "lucide-react";
+import { Waves, Snowflake, CircleDot, Droplets, Moon, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, Footprints } from "lucide-react";
 import {
   CONCERNS, PRODUCTS, PATCH_TEST, getConcern, isGentler, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
@@ -51,8 +51,8 @@ export function Compass() {
   const startOver = () => { setPlan(null); setAnswers({}); setQi(0); setRec(null); setUseAlt(false); go("landing"); };
 
   return (
-    <div className="min-h-screen text-foreground" data-ready={ready ? "true" : undefined}>
-      <div className="mx-auto flex min-h-screen max-w-[560px] flex-col px-5">
+    <div className="min-h-dvh overflow-x-clip text-foreground" data-ready={ready ? "true" : undefined}>
+      <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col px-5">
         <header className="flex items-center justify-between py-4">
           <button onClick={() => (plan ? go("plan") : go("landing"))} className="font-heading text-xl font-extrabold tracking-tight">
             Compass<span className="text-muted-foreground">.</span>
@@ -207,13 +207,13 @@ function Quiz({ concern, index, answers, onAnswer, onBack }: { concern: ConcernI
     if (picked) return;
     setPicked(v);
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => onAnswer(q.id, v), reduce ? 0 : 280);
+    window.setTimeout(() => onAnswer(q.id, v), reduce ? 0 : 500);
   };
   return (
     <div>
       <BackLink onClick={onBack} />
       <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={c.questions.length} aria-label="Quiz progress">
-        <div className="h-full rounded-full bg-primary transition-all duration-200" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-primary transition-all duration-500 ease-out" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-3 text-sm font-semibold text-muted-foreground">Question {index + 1} of {c.questions.length}</p>
       <h1 className="mt-2 text-3xl font-extrabold">{q.text}</h1>
@@ -273,7 +273,7 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }
   useEffect(() => {
     if (!reveal) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(() => { setSearching(false); onRevealed(); }, reduce ? 0 : 1250);
+    const id = window.setTimeout(() => { setSearching(false); onRevealed(); }, reduce ? 0 : 1800);
     return () => window.clearTimeout(id);
     // run once per mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -326,6 +326,27 @@ function Expect({ productId, onBack, onStart }: { productId: string; onBack: () 
   );
 }
 
+function DemoBar({ week, max, onJump, onIrritate, onPack, onReset }: { week: number; max: number; onJump: (w: number) => void; onIrritate: () => void; onPack: () => void; onReset: () => void }) {
+  return (
+    <section className="mt-4 rounded-[20px] border-2 border-dashed border-border bg-card p-4" aria-labelledby="demo-h">
+      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Demo</p>
+      <h2 id="demo-h" className="mt-1 text-lg font-bold">Fast-forward through your plan</h2>
+      <p className="mt-1 text-sm text-muted-foreground">In real life, you'd check in once a week. Here, you can move between weeks to see how the dial and the advice change.</p>
+      <div className="mt-3 flex items-center gap-2">
+        <Btn variant="outline" className="w-auto shrink-0 px-4" aria-label="Go back a week" disabled={week <= 1} onClick={() => onJump(week - 1)}><ChevronLeft className="size-5" /></Btn>
+        <p className="min-w-0 flex-1 text-center font-heading text-lg font-extrabold tabular-nums" aria-live="polite">Week {week}</p>
+        <Btn variant="outline" className="w-auto shrink-0 px-4" aria-label="Go forward a week" disabled={week >= max} onClick={() => onJump(week + 1)}><ChevronRight className="size-5" /></Btn>
+      </div>
+      <p className="mt-3 text-sm font-semibold">Or try a moment that needs a different response:</p>
+      <div className="mt-2 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
+        <Btn variant="outline" className="min-h-11 text-sm" onClick={onIrritate}>Try an irritated week</Btn>
+        <Btn variant="outline" className="min-h-11 text-sm" onClick={onPack}>Try a pack running low</Btn>
+      </div>
+      <Btn variant="ghost" className="mt-1 min-h-11 text-sm" onClick={onReset}>Reset the demo</Btn>
+    </section>
+  );
+}
+
 const STATUSES: { id: CheckStatus; label: string; cls: string }[] = [
   { id: "better", label: "Better", cls: "hover:border-success" },
   { id: "same", label: "About the same", cls: "hover:border-primary" },
@@ -338,7 +359,6 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
   const alt = PRODUCTS[plan.altId];
   const [note, setNote] = useState("");
   const [response, setResponse] = useState<{ kind: ResponseKind; prev: CheckStatus | undefined } | null>(null);
-  const [demoOpen, setDemoOpen] = useState(false);
   if (!p) return null;
   const week = weekOf(plan);
   const phase = currentPhase(p, week);
@@ -354,7 +374,8 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
     setPlan({ ...plan, productId: plan.altId, altId: plan.productId, startedAt: Date.now(), offsetWeeks: 0, checkins: [] });
     setResponse(null);
   };
-  const jump = (w: number) => { setPlan(setWeek(plan, w)); setResponse(null); };
+  const jump = (w: number) => { setPlan(setWeek(plan, Math.max(1, Math.min(w, p.total + 4)))); setResponse(null); };
+  const resetDemo = () => { setPlan({ ...plan, startedAt: Date.now(), offsetWeeks: 0, checkins: [] }); setResponse(null); };
 
   return (
     <div>
@@ -375,6 +396,8 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
         <p className="mt-4 border-t border-border pt-4"><b>{phase.title}.</b> <span className="text-muted-foreground">{phase.text}</span></p>
       </Card>
 
+      <DemoBar week={week} max={p.total + 4} onJump={jump} onIrritate={() => checkIn("irritated")} onPack={() => jump(p.pack)} onReset={resetDemo} />
+
       {packOut && (
         <div className="mt-4 rounded-[20px] border-2 border-primary bg-accent p-5">
           <h2 className="text-lg font-bold">Your pack may be running low</h2>
@@ -385,7 +408,7 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
       )}
 
       {response ? (
-        <ResponseCard kind={response.kind} prev={response.prev} week={week} plan={plan} onSwitch={switchAlt} onDone={() => setResponse(null)} onUndo={() => { setPlan({ ...plan, checkins: plan.checkins.slice(0, -1) }); setResponse(null); }} />
+        <ResponseCard kind={response.kind} prev={response.prev} week={week} plan={plan} onSwitch={switchAlt} onDone={() => setResponse(null)} onNextWeek={() => jump(week + 1)} onUndo={() => { setPlan({ ...plan, checkins: plan.checkins.slice(0, -1) }); setResponse(null); }} />
       ) : (
         <Card className="mt-4">
           <h2 className="text-xl font-bold">How's it going this week?</h2>
@@ -410,26 +433,12 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
 
       <History plan={plan} />
 
-      <div className="mt-8 rounded-[20px] border border-dashed border-border p-4">
-        <button onClick={() => setDemoOpen(!demoOpen)} aria-expanded={demoOpen} className="flex min-h-11 w-full items-center justify-between font-bold">
-          Demo controls for reviewers <ChevronDown className={cn("size-5 transition-transform duration-200", demoOpen && "rotate-180")} />
-        </button>
-        {demoOpen && (
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <p className="col-span-2 text-sm text-muted-foreground">Jump ahead to see how the plan and its guidance change over time.</p>
-            {[1, 3, 6, 12].map((w) => <Btn key={w} variant="outline" onClick={() => jump(w)}>Week {w}</Btn>)}
-            <Btn variant="outline" onClick={() => checkIn("irritated")}>Simulate irritation</Btn>
-            <Btn variant="outline" onClick={() => jump(p.pack)}>Pack running low</Btn>
-            <Btn variant="outline" className="col-span-2" onClick={() => { setPlan({ ...plan, startedAt: Date.now(), offsetWeeks: 0, checkins: [] }); setResponse(null); }}>Reset plan</Btn>
-          </div>
-        )}
-      </div>
-      <Btn variant="ghost" className="mt-4" onClick={onStartOver}>Start again</Btn>
+      <Btn variant="ghost" className="mt-8" onClick={onStartOver}>Start again with a different concern</Btn>
     </div>
   );
 }
 
-function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onUndo }: { kind: ResponseKind; prev: CheckStatus | undefined; week: number; plan: Plan; onSwitch: () => void; onDone: () => void; onUndo: () => void }) {
+function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onNextWeek, onUndo }: { kind: ResponseKind; prev: CheckStatus | undefined; week: number; plan: Plan; onSwitch: () => void; onDone: () => void; onNextWeek: () => void; onUndo: () => void }) {
   const p = PRODUCTS[plan.productId]!;
   const alt = PRODUCTS[plan.altId];
   const next = nextPhase(p, week);
@@ -463,7 +472,12 @@ function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onUndo }: { ki
         <h2 className="text-xl font-bold">{c.title}</h2>
       </div>
       <div className="mt-2">{c.body}</div>
-      <div className="mt-4 grid gap-2">{c.actions}<Btn variant="ghost" onClick={onDone}>Done</Btn></div>
+      <div className="mt-4 grid gap-2">{c.actions}
+        <div className="grid grid-cols-2 gap-2">
+          <Btn variant="outline" onClick={onDone}>Done</Btn>
+          <Btn variant="outline" onClick={onNextWeek}>Next week <ChevronRight className="size-4" /></Btn>
+        </div>
+      </div>
       <button onClick={onUndo} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">Change my answer</button>
       <p className="mt-1 text-xs text-muted-foreground">This is general guidance, not medical advice.</p>
     </div>

@@ -24,7 +24,7 @@ const settle = (x: number) => {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 };
 
-export function useTween(target: number, from: number, ms = 1200, delay = 200) {
+export function useTween(target: number, from: number, ms = 1700, delay = 350) {
   const [v, setV] = useState(from);
   const cur = useRef(from);
   useEffect(() => {
