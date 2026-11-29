@@ -108,7 +108,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 // Runs before first paint: apply the saved or system theme, and mark returning visitors
 // (who have a saved plan) so the landing page doesn't flash before their plan appears.
-const PRE_PAINT = `(function(){try{var d=document.documentElement,t=localStorage.getItem('compass.theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark');if(localStorage.getItem('compass.plan.v1'))d.setAttribute('data-returning','');}catch(e){}})();`;
+// The hold always lifts after 2.5s, even if the app's main script fails to load.
+const PRE_PAINT = `(function(){try{var d=document.documentElement,t=localStorage.getItem('compass.theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark');if(localStorage.getItem('compass.plan.v1')){d.setAttribute('data-returning','');setTimeout(function(){d.removeAttribute('data-returning')},2500);}}catch(e){}})();`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
