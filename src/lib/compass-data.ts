@@ -10,7 +10,6 @@ export interface Product {
   phases: Phase[]; expectedBy: number; total: number; pack: number; acid: boolean;
 }
 
-const URL = "https://bebodywise.com";
 const twelve = (src: Source): Phase[] => [
   { from: 1, to: 4, title: "Your skin is settling in", text: "Bumps rarely change in the first few weeks, and that's completely normal. Keep going daily.", source: src },
   { from: 5, to: 8, title: "Starting to feel smoother", text: "Many people notice smoother skin around now.", source: "illustrative" },
@@ -32,7 +31,7 @@ const underarmHow = ["Roll it onto clean, dry underarms once a day.", "After sha
 
 export const PRODUCTS: Record<string, Product> = {
   hairSerum: {
-    id: "hairSerum", name: "Advanced Hair Growth Serum", size: "25 ml roll-on", source: "page", url: URL,
+    id: "hairSerum", name: "Advanced Hair Growth Serum", size: "25 ml roll-on", source: "page", url: "https://bebodywise.com/product/hair-growth-serum-roll-on",
     howTo: ["Roll it onto your scalp twice a day.", "Massage gently for about 2 minutes.", "Leave it in. There's no need to rinse."],
     notFor: ["Your scalp is sore, broken or flaring up.", "Your scalp reacts easily and you haven't done a patch test yet."],
     goodToKnow: ["Results usually take about 3 months, so be patient with it."],
@@ -51,14 +50,14 @@ export const PRODUCTS: Record<string, Product> = {
     phases: gummyPhases("page"), expectedBy: 12, total: 24, pack: 4, acid: false,
   },
   postGummies: {
-    id: "postGummies", name: "Hair Gummies for Post-Pregnancy Hair Fall", size: "30 gummies", source: "illustrative", url: URL,
+    id: "postGummies", name: "Hair Gummies for Post-Pregnancy Hair Fall", size: "30 gummies", source: "illustrative", url: "https://bebodywise.com/product/biotin-hair-gummies-breastfeeding-moms-30n-xp",
     howTo: ["Have one gummy a day, after a meal."],
     notFor: ["You've been advised to avoid supplements.", "You're nursing and haven't checked with your doctor yet."],
     goodToKnow: ["Hair fall after having a baby is very common, and it often settles with time."],
     phases: gummyPhases("illustrative"), expectedBy: 12, total: 24, pack: 4, acid: false,
   },
   frizzSerum: {
-    id: "frizzSerum", name: "Frizz Control and Damage Repair Hair Serum", size: "50 ml", source: "illustrative", url: URL,
+    id: "frizzSerum", name: "Frizz Control and Damage Repair Hair Serum", size: "100 ml", source: "illustrative", url: "https://bebodywise.com/product/anti-frizz-serum",
     howTo: ["Smooth a few drops through damp or dry lengths.", "Keep it away from your scalp."],
     notFor: ["You're looking for something for your scalp.", "Your hair is falling from the roots (this one is for the lengths)."],
     goodToKnow: ["You'll feel the difference first and see it a little later."],
@@ -68,7 +67,7 @@ export const PRODUCTS: Record<string, Product> = {
     ], expectedBy: 2, total: 8, pack: 6, acid: false,
   },
   keto: {
-    id: "keto", name: "1% Ketoconazole Anti-Dandruff Shampoo", size: "250 ml", source: "page", url: URL,
+    id: "keto", name: "1% Ketoconazole Anti-Dandruff Shampoo", size: "250 ml", source: "page", url: "https://bebodywise.com/product/1-ketoconazole-dandruff-shampoo-250ml",
     howTo: ["Wet your hair.", "Massage about a teaspoon into your scalp.", "Leave it on for 1 to 2 minutes, then rinse."],
     notFor: ["Your scalp feels very dry or tight.", "The skin on your scalp is broken or raw."],
     goodToKnow: ["Use it for at least 12 weeks for lasting results.", "One wash won't tell you much, so give it a few weeks."],
@@ -80,7 +79,7 @@ export const PRODUCTS: Record<string, Product> = {
     ], expectedBy: 4, total: 12, pack: 8, acid: false,
   },
   zpto: {
-    id: "zpto", name: "1% ZPTO Anti-Dandruff Shampoo", size: "200 ml", source: "page", url: URL,
+    id: "zpto", name: "1% ZPTO Anti-Dandruff Shampoo", size: "200 ml", source: "page", url: "https://bebodywise.com/product/1-zpto-anti-dandruff-shampoo",
     howTo: ["Massage it into a wet scalp.", "Leave it on for 2 to 3 minutes, then rinse."],
     notFor: ["The skin on your scalp is broken or raw."],
     goodToKnow: ["One wash won't tell you much, so give it a few weeks."],
@@ -90,42 +89,35 @@ export const PRODUCTS: Record<string, Product> = {
     ], expectedBy: 2, total: 8, pack: 6, acid: false,
   },
   salicylic: {
-    id: "salicylic", name: "1% Salicylic Acid Body Wash", size: "250 ml", source: "page", url: URL,
+    id: "salicylic", name: "1% Salicylic Acid Body Wash", size: "250 ml", source: "page", url: "https://bebodywise.com/product/1-salicylic-acid-body-wash",
     howTo: ["Use it on wet skin in gentle circles, then rinse well.", "For the best results, use it daily for 3 months."],
     notFor: ["Your skin is very dry.", "Your skin is broken or burning."],
     goodToKnow: [acidNote, keepGoing],
     phases: twelve("page"), expectedBy: 8, total: 12, pack: 8, acid: true,
   },
   ceramide: {
-    id: "ceramide", name: "1% Salicylic Ceramide Body Wash", size: "250 ml", source: "illustrative", url: URL,
+    id: "ceramide", name: "1% Salicylic Ceramide Body Wash", size: "250 ml", source: "illustrative", url: "https://bebodywise.com/product/salicylic-ceramide-bodywash",
     howTo: ["Use it daily in the shower.", "It exfoliates and hydrates at the same time.", "Pat your skin dry rather than rubbing."],
     notFor: ["Your skin is broken or burning."],
     goodToKnow: [acidNote, keepGoing],
     phases: twelve("illustrative"), expectedBy: 8, total: 12, pack: 8, acid: true,
   },
-  bpo: {
-    id: "bpo", name: "2.5% Benzoyl Peroxide Body Wash", size: "250 ml", source: "illustrative", url: URL,
-    howTo: ["Use it on your back, chest and shoulders.", "Leave it on for about a minute, then rinse well.", "It can bleach fabric, so a light-coloured towel is a good idea."],
-    notFor: ["Your skin is dry or easily irritated.", "Your skin is broken or burning."],
-    goodToKnow: [keepGoing],
-    phases: twelve("illustrative"), expectedBy: 6, total: 12, pack: 8, acid: false,
-  },
   ua4flora: {
-    id: "ua4flora", name: "4% AHA BHA Underarm Roll On (Flora)", size: "75 ml", source: "page", url: URL,
+    id: "ua4flora", name: "4% AHA BHA Underarm Roll On (Flora)", size: "75 ml", source: "page", url: "https://bebodywise.com/product/4-aha-bha-underarm-rollon-75",
     howTo: underarmHow,
     notFor: ["Your skin is broken, raw or burning."],
     goodToKnow: [acidNote, "It's normal not to see results in the first month."],
     phases: underarmPhases("page", "It's normal not to see results in the first month."), expectedBy: 8, total: 12, pack: 10, acid: true,
   },
   ua4free: {
-    id: "ua4free", name: "4% AHA BHA Underarm Roll On (Fragrance-free)", size: "75 ml", source: "page", url: URL,
+    id: "ua4free", name: "4% AHA BHA Underarm Roll On (Fragrance-free)", size: "75 ml", source: "page", url: "https://bebodywise.com/product/4-aha-bha-underarm-rollon-75",
     howTo: underarmHow,
     notFor: ["Your skin is broken, raw or burning."],
     goodToKnow: [acidNote, "It's normal not to see results in the first month."],
     phases: underarmPhases("page", "It's normal not to see results in the first month."), expectedBy: 8, total: 12, pack: 10, acid: true,
   },
   ua6: {
-    id: "ua6", name: "6% AHA BHA Underarm Roll On (Flora)", size: "75 ml", source: "page", url: URL,
+    id: "ua6", name: "6% AHA BHA Underarm Roll On (Flora)", size: "75 ml", source: "page", url: "https://bebodywise.com/product/6-aha-bha-underarm-roll-on-flora-75ml",
     howTo: underarmHow,
     notFor: ["Your skin stings easily.", "Your skin is broken or irritated."],
     goodToKnow: [acidNote, "Results usually show within about 3 months, and they vary from person to person."],
@@ -256,7 +248,7 @@ export const CONCERNS: Concern[] = [
 const STRENGTH: Record<string, number> = {
   biotin: 0, postGummies: 0, frizzSerum: 0, hairSerum: 1,
   zpto: 1, keto: 2,
-  ceramide: 1, salicylic: 2, bpo: 3,
+  ceramide: 1, salicylic: 2,
   ua4flora: 1, ua4free: 1, ua6: 2,
   urea20: 1, urea30: 2,
   magnesium: 0,
@@ -319,7 +311,7 @@ export function recommend(concernId: ConcernId, a: Answers): Recommendation {
     if (gentle) whys.push(a["after"] === "dry" ? "Your skin can feel dry after a shower, so we've chosen one that hydrates as it works." : "Exfoliating products have bothered your skin before, so we've gone gentler.");
     else whys.push("Your skin usually feels comfortable after a shower, so it should handle a stronger wash.");
     if (straw) { productId = gentle ? "ceramide" : "salicylic"; altId = gentle ? "salicylic" : "ceramide"; }
-    else { productId = gentle ? "ceramide" : "bpo"; altId = gentle ? "bpo" : "ceramide"; }
+    else { productId = gentle ? "ceramide" : "salicylic"; altId = gentle ? "salicylic" : "ceramide"; }
   } else if (concernId === "sleep") {
     productId = "magnesium"; altId = "";
     whys.push(a["issue"] === "wake" ? "You mentioned waking up during the night, and the product page describes it as supporting restful sleep."

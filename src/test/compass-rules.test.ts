@@ -16,8 +16,8 @@ describe("Compass rules", () => {
     expect(recommend("dandruff", { severity: "moderate", dry: "yes", serum: "no" }).productId).toBe("zpto");
     expect(recommend("dandruff", { severity: "moderate", dry: "no", serum: "no" }).productId).toBe("keto");
   });
-  it("acne: pimples not gentle gets BPO, gentle gets ceramide", () => {
-    expect(recommend("acne", { type: "pimples", after: "normal", reacted: "no" }).productId).toBe("bpo");
+  it("acne: pimples not gentle gets salicylic, gentle gets ceramide", () => {
+    expect(recommend("acne", { type: "pimples", after: "normal", reacted: "no" }).productId).toBe("salicylic");
     expect(recommend("acne", { type: "pimples", after: "dry", reacted: "no" }).productId).toBe("ceramide");
     expect(recommend("acne", { type: "strawberry", after: "normal", reacted: "no" }).productId).toBe("salicylic");
   });
