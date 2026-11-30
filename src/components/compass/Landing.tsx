@@ -81,7 +81,7 @@ function DropOff() {
         <span key={i} className={p.stop ? "walker walker-stop bg-destructive" : "walker bg-success"}
           style={{ ["--to" as string]: `${p.to}%`, ["--d" as string]: `${i * 90}ms`, top: `${30 + (i % 3) * 9}px` }} />
       ))}
-      <div className="absolute top-[92px] left-0 text-xs font-semibold text-destructive">Weeks 1–2<br />Many stop here</div>
+      <div className="absolute top-[92px] left-0 text-xs font-semibold text-destructive-ink">Weeks 1–2<br />Many stop here</div>
       <div className="absolute top-[92px] right-0 text-right text-xs font-semibold text-success-ink">Weeks 8–12<br />Results start to show</div>
     </div>
   );
