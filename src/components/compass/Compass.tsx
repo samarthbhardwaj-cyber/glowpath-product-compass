@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Waves, Snowflake, CircleDot, Droplets, Moon, MoonStar, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Footprints } from "lucide-react";
+import { Waves, Snowflake, CircleDot, Droplets, Moon, MoonStar, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Footprints, Equal, TrendingDown, Droplet } from "lucide-react";
 import {
   CONCERNS, PRODUCTS, PATCH_TEST, getConcern, isGentler, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
@@ -10,11 +10,14 @@ import { Btn, Card, ExtBtn, Sticky, SourceBadge, BackLink, CONSULT_URL } from ".
 import { Timeline } from "./Timeline";
 import { Dial } from "./Dial";
 import { ProductArt } from "./ProductArt";
+import { Landing } from "./Landing";
+import { Ambient, LogoCompass, QuizBottle } from "./Ambient";
 import { WEEKDAYS, buildIcs, describe, googleCalendarUrl } from "@/lib/reminder";
 
 type Screen = "landing" | "concerns" | "safety" | "consult" | "quiz" | "result" | "expect" | "plan";
 const ORDER: Screen[] = ["landing", "concerns", "safety", "consult", "quiz", "result", "expect", "plan"];
 const ICONS = { hair: Waves, dandruff: Snowflake, acne: CircleDot, underarm: Droplets, heels: Footprints, sleep: MoonStar } as const;
+const BOTTLE: Record<ConcernId, "rollon" | "shampoo" | "pump" | "gummy"> = { hair: "rollon", dandruff: "shampoo", acne: "pump", underarm: "rollon", heels: "rollon", sleep: "gummy" };
 const TINT: Record<ConcernId, string> = { hair: "bg-hair", dandruff: "bg-dandruff", acne: "bg-acne", underarm: "bg-underarm", heels: "bg-heels", sleep: "bg-sleep" };
 
 export function Compass() {
@@ -28,6 +31,7 @@ export function Compass() {
   const [dark, setDark] = useState(false);
   const [ready, setReady] = useState(false);
   const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  const [turn, setTurn] = useState(0);
   const [revealed, setRevealed] = useState<Recommendation | null>(null);
 
   useEffect(() => {
@@ -44,8 +48,8 @@ export function Compass() {
   useEffect(() => { window.scrollTo({ top: 0 }); }, [screen, qi]);
 
   const setPlan = (p: Plan | null) => { setPlanState(p); savePlan(p); };
-  const go = (s: Screen) => { setDir(ORDER.indexOf(s) < ORDER.indexOf(screen) ? "back" : "fwd"); setScreen(s); };
-  const toQ = (i: number) => { setDir(i < qi ? "back" : "fwd"); setQi(i); };
+  const go = (s: Screen) => { const back = ORDER.indexOf(s) < ORDER.indexOf(screen); setDir(back ? "back" : "fwd"); setTurn((t) => t + (back ? -50 : 50)); setScreen(s); };
+  const toQ = (i: number) => { setDir(i < qi ? "back" : "fwd"); setTurn((t) => t + (i < qi ? -30 : 30)); setQi(i); };
   const toggleDark = () => { const d = !dark; setDark(d); try { localStorage.setItem("compass.theme", d ? "dark" : "light"); } catch { /* ignore */ } };
 
   const startDemo = () => {
@@ -55,11 +59,13 @@ export function Compass() {
   const startOver = () => { setPlan(null); setAnswers({}); setQi(0); setRec(null); setUseAlt(false); go("landing"); };
 
   return (
-    <div className="min-h-dvh overflow-x-clip text-foreground" data-ready={ready ? "true" : undefined}>
+    <div className="relative isolate min-h-dvh overflow-x-clip text-foreground" data-ready={ready ? "true" : undefined}>
+      <Ambient />
       <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col px-5">
         <header className="flex items-center justify-between py-4">
-          <button onClick={() => (plan ? go("plan") : go("landing"))} className="font-heading text-xl font-extrabold tracking-tight">
-            Compass<span className="text-brand-ink">.</span>
+          <button onClick={() => (plan ? go("plan") : go("landing"))} className="flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight">
+            <LogoCompass turn={turn} />
+            <span>Compass<span className="text-brand-ink">.</span></span>
           </button>
           <button onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             className="grid size-11 place-items-center rounded-full border border-border bg-card">
@@ -115,40 +121,6 @@ function ViewLink({ url, className }: { url: string; className?: string }) {
 
 function Empty({ onStart }: { onStart: () => void }) {
   return <Card><h2 className="text-xl font-bold">Nothing here yet</h2><p className="mt-2 text-muted-foreground">Answer a few quick questions and we'll find your match.</p><Btn className="mt-4" onClick={onStart}>Find what's right for you</Btn></Card>;
-}
-
-function Landing({ onStart, onDemo }: { onStart: () => void; onDemo: () => void }) {
-  return (
-    <div className="pt-4">
-      <h1 className="text-[2.5rem] font-extrabold leading-[1.05]">Pick the right one. Know what to expect. <span className="marker">Give it time to work.</span></h1>
-      <p className="mt-4 text-lg text-muted-foreground">It's easy to choose a hair or skin product on your own and then wonder whether it's working. Compass helps you choose well and know what to expect along the way.</p>
-      <Card className="mt-8 pb-4">
-        <Dial total={12} from={1} week={10} label="Many people stop at week 1, but results usually show between weeks 8 and 12"
-          seg={(w) => (w === 1 ? "stroke-destructive" : w >= 8 ? "stroke-success" : "stroke-border")}>
-          {(now) => (
-            <div className="-mt-1 text-center" aria-hidden="true">
-              <p className="font-heading text-3xl font-extrabold tabular-nums">Week {now}</p>
-              <p className={cn("mt-0.5 text-sm font-semibold transition-colors duration-300",
-                now <= 1 ? "text-destructive" : now >= 8 ? "text-success-ink" : "text-muted-foreground")}>
-                {now <= 1 ? "When many people give up" : now >= 8 ? "When results start to show" : "Still settling in…"}
-              </p>
-            </div>
-          )}
-        </Dial>
-        <div className="mt-3 flex justify-between text-xs font-semibold">
-          <span className="text-destructive">Week 1: early days</span>
-          <span className="text-success-ink">Weeks 8–12: results</span>
-        </div>
-      </Card>
-      <ul className="stagger mt-6 space-y-2 text-muted-foreground">
-        <li><b className="text-foreground">Match:</b> one product chosen for you, with the reason why.</li>
-        <li><b className="text-foreground">Expect:</b> what each week is likely to look like.</li>
-        <li><b className="text-foreground">Check in:</b> one quick tap a week, with gentle next steps.</li>
-      </ul>
-      <Btn className="mt-8" onClick={onStart}>Find what's right for you</Btn>
-      <Btn variant="ghost" className="mt-2" onClick={onDemo}>Skip ahead and see a plan at week 3</Btn>
-    </div>
-  );
 }
 
 function Concerns({ onPick, onBack }: { onPick: (c: ConcernId) => void; onBack: () => void }) {
@@ -215,7 +187,8 @@ function Quiz({ concern, index, answers, onAnswer, onBack }: { concern: ConcernI
   const q = c.questions[index];
   const [picked, setPicked] = useState<string | null>(null);
   if (!q) return null;
-  const pct = ((index + 1) / c.questions.length) * 100;
+  // The bottle shows answers given so far, and tops up as soon as you pick one.
+  const fill = (index + (picked ? 1 : 0)) / c.questions.length;
   const chosen = picked ?? answers[q.id];
   const pick = (v: string) => {
     if (picked) return;
@@ -226,11 +199,13 @@ function Quiz({ concern, index, answers, onAnswer, onBack }: { concern: ConcernI
   return (
     <div>
       <BackLink onClick={onBack} />
-      <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={c.questions.length} aria-label="Quiz progress">
-        <div className="h-full rounded-full bg-highlight transition-all duration-500 ease-out" style={{ width: `${pct}%` }} />
+      <div className="flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-muted-foreground">Question {index + 1} of {c.questions.length}</p>
+          <h1 className="mt-2 text-3xl font-extrabold">{q.text}</h1>
+        </div>
+        <QuizBottle kind={BOTTLE[concern]} progress={fill} />
       </div>
-      <p className="mt-3 text-sm font-semibold text-muted-foreground">Question {index + 1} of {c.questions.length}</p>
-      <h1 className="mt-2 text-3xl font-extrabold">{q.text}</h1>
       <div className="stagger mt-6 space-y-3">
         {q.options.map((o) => (
           <button key={o.value} onClick={() => pick(o.value)}
@@ -567,13 +542,24 @@ function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onNextWeek, on
             {Array.from({ length: 10 }, (_, i) => <i key={i} style={{ ["--a" as string]: `${i * 36}deg` }} />)}
           </span>
         )}
+        {(kind === "same-ok" || kind === "same-late") && (
+          <span className="mood-breathe grid size-10 shrink-0 place-items-center rounded-full bg-accent text-brand-ink" aria-hidden="true"><Equal className="size-5" strokeWidth={3} /></span>
+        )}
+        {kind === "worse" && (
+          <span className="mood-dip grid size-10 shrink-0 place-items-center rounded-full bg-caution/25 text-caution-ink" aria-hidden="true"><TrendingDown className="size-5" strokeWidth={2.5} /></span>
+        )}
+        {kind === "irritated" && (
+          <span className="ripple relative grid size-10 shrink-0 place-items-center rounded-full bg-accent text-brand-ink" aria-hidden="true">
+            <Droplet className="mood-drop size-5" strokeWidth={2.5} /><i /><i />
+          </span>
+        )}
         <h2 className="text-xl font-bold">{c.title}</h2>
       </div>
       <div className="mt-2">{c.body}</div>
       <div className="mt-4 grid gap-2">{c.actions}
         <div className="grid grid-cols-2 gap-2">
-          <Btn variant="outline" onClick={onDone}>Done</Btn>
-          <Btn variant="outline" onClick={onNextWeek}>Next week <ChevronRight className="size-4" /></Btn>
+          <Btn variant="outline" className="px-3 whitespace-nowrap" onClick={onDone}>Done</Btn>
+          <Btn variant="outline" className="px-3 whitespace-nowrap" onClick={onNextWeek}>Next week <ChevronRight className="size-4" /></Btn>
         </div>
       </div>
       <button onClick={onUndo} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline-offset-4 hover:underline">Change my answer</button>
