@@ -93,7 +93,7 @@ export function Dial({ total, week, from = 1, seg, marks = [], label, children }
           <path d={`M ${CX - 3} ${CY} L ${CX} ${CY + 14} L ${CX + 3} ${CY} Z`} className="fill-muted-foreground" />
         </g>
         <circle cx={CX} cy={CY} r={9} className="fill-foreground" />
-        <circle cx={CX} cy={CY} r={3.5} className="fill-card" />
+        <circle cx={CX} cy={CY} r={3.5} className="fill-highlight" />
       </svg>
       {children?.(now)}
     </div>

@@ -74,8 +74,8 @@ export function ProductArt({ productId, size = "lg", className }: { productId: s
       <svg viewBox="0 0 120 140" className={size === "lg" ? "h-40" : "h-14"} role="img" aria-label={`Illustration of ${a.desc}`}>
         <ellipse cx="60" cy="130" rx="40" ry="5" className="fill-foreground/10" />
         <Shape kind={a.kind} />
-        <rect x={band.x} y={band.y} width={band.w} height="26" className="fill-primary" />
-        <text x="60" y={band.y + 18} textAnchor="middle" className={cn("fill-primary-foreground font-bold", long ? "text-[11px]" : "text-[14px]")}>{a.label}</text>
+        <rect x={band.x} y={band.y} width={band.w} height="26" className="fill-highlight" />
+        <text x="60" y={band.y + 18} textAnchor="middle" className={cn("fill-highlight-foreground font-bold", long ? "text-[11px]" : "text-[14px]")}>{a.label}</text>
       </svg>
       {size === "lg" && <span className="absolute right-3 bottom-2 text-[10px] font-semibold text-muted-foreground">Illustration</span>}
     </div>

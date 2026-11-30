@@ -59,7 +59,7 @@ export function Compass() {
       <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col px-5">
         <header className="flex items-center justify-between py-4">
           <button onClick={() => (plan ? go("plan") : go("landing"))} className="font-heading text-xl font-extrabold tracking-tight">
-            Compass<span className="text-muted-foreground">.</span>
+            Compass<span className="text-brand-ink">.</span>
           </button>
           <button onClick={toggleDark} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             className="grid size-11 place-items-center rounded-full border border-border bg-card">
@@ -106,7 +106,7 @@ export function Compass() {
 function ViewLink({ url, className }: { url: string; className?: string }) {
   return (
     <a href={url} target="_blank" rel="noopener noreferrer"
-      className={cn("inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4 hover:text-muted-foreground", className)}>
+      className={cn("inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand-ink underline underline-offset-4 hover:text-foreground", className)}>
       View it on Be Bodywise <ExternalLink className="size-4" aria-hidden="true" />
       <span className="sr-only">(opens in a new tab)</span>
     </a>
@@ -162,7 +162,7 @@ function Concerns({ onPick, onBack }: { onPick: (c: ConcernId) => void; onBack: 
           const Icon = ICONS[c.id];
           return (
             <button key={c.id} onClick={() => onPick(c.id)}
-              className="group flex min-h-[76px] items-center gap-4 rounded-[20px] border border-border bg-card p-4 text-left shadow-card transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-primary hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50">
+              className="group flex min-h-[76px] items-center gap-4 rounded-[20px] border border-border bg-card p-4 text-left shadow-card transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-highlight hover:shadow-lg active:translate-y-0 active:scale-[0.99] focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50">
               <span className={cn("grid size-12 shrink-0 place-items-center rounded-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110", TINT[c.id])}><Icon className="size-6" strokeWidth={1.75} /></span>
               <span className="min-w-0"><span className="block text-lg font-bold">{c.title}</span><span className="block text-muted-foreground">{c.blurb}</span></span>
             </button>
@@ -200,7 +200,7 @@ function Consult({ onBack, onContinue }: { onBack: () => void; onContinue: () =>
   return (
     <div>
       <BackLink onClick={onBack} />
-      <span className="grid size-14 place-items-center rounded-2xl bg-accent"><ShieldAlert className="size-7 text-primary" /></span>
+      <span className="grid size-14 place-items-center rounded-2xl bg-accent"><ShieldAlert className="size-7 text-brand-ink" /></span>
       <h1 className="mt-4 text-3xl font-extrabold">A doctor is the best first step</h1>
       <p className="mt-3 text-lg text-muted-foreground">From what you've shared, it's worth having a doctor take a proper look. Some of these signs need more than an off-the-shelf product, and the wrong one could make things worse. A doctor can tell you what's going on and what will really help.</p>
       <p className="mt-3 text-muted-foreground">That's why we'd rather not suggest a product just yet.</p>
@@ -227,7 +227,7 @@ function Quiz({ concern, index, answers, onAnswer, onBack }: { concern: ConcernI
     <div>
       <BackLink onClick={onBack} />
       <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={c.questions.length} aria-label="Quiz progress">
-        <div className="h-full rounded-full bg-primary transition-all duration-500 ease-out" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-highlight transition-all duration-500 ease-out" style={{ width: `${pct}%` }} />
       </div>
       <p className="mt-3 text-sm font-semibold text-muted-foreground">Question {index + 1} of {c.questions.length}</p>
       <h1 className="mt-2 text-3xl font-extrabold">{q.text}</h1>
@@ -235,9 +235,9 @@ function Quiz({ concern, index, answers, onAnswer, onBack }: { concern: ConcernI
         {q.options.map((o) => (
           <button key={o.value} onClick={() => pick(o.value)}
             className={cn("flex min-h-[60px] w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left text-lg font-semibold transition-[background-color,border-color,transform] duration-200 hover:border-primary active:scale-[0.99] focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50",
-              chosen === o.value ? "border-primary bg-accent" : "border-border bg-card")}>
+              chosen === o.value ? "border-highlight bg-accent" : "border-border bg-card")}>
             {o.label}
-            {chosen === o.value && <span className="animate-pop grid size-7 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="size-4" strokeWidth={3} /></span>}
+            {chosen === o.value && <span className="animate-pop grid size-7 shrink-0 place-items-center rounded-full bg-highlight text-highlight-foreground"><Check className="size-4" strokeWidth={3} /></span>}
           </button>
         ))}
       </div>
@@ -271,7 +271,7 @@ function Finding() {
             <path d="M57 60 L60 92 L63 60 Z" className="fill-muted-foreground" />
           </g>
           <circle cx="60" cy="60" r="6" className="fill-foreground" />
-          <circle cx="60" cy="60" r="2.5" className="fill-card" />
+          <circle cx="60" cy="60" r="2.5" className="fill-highlight" />
         </svg>
         <p className="mt-4 font-heading text-xl font-extrabold">Finding your match</p>
         <p className="mt-1 text-muted-foreground">Matching your answers to the right variant…</p>
@@ -400,8 +400,8 @@ function ReminderCard({ productName, weeks }: { productName: string; weeks: numb
 
 function DemoBar({ week, max, onJump, onIrritate, onPack, onReset }: { week: number; max: number; onJump: (w: number) => void; onIrritate: () => void; onPack: () => void; onReset: () => void }) {
   return (
-    <section className="mt-4 rounded-[20px] border-2 border-dashed border-border bg-card p-4" aria-labelledby="demo-h">
-      <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Demo</p>
+    <section className="mt-4 rounded-[20px] border-2 border-dashed border-highlight/50 bg-card p-4" aria-labelledby="demo-h">
+      <p className="text-xs font-bold uppercase tracking-wide text-brand-ink">Demo</p>
       <h2 id="demo-h" className="mt-1 text-lg font-bold">Fast-forward through your plan</h2>
       <p className="mt-1 text-sm text-muted-foreground">In real life, you'd check in once a week. Here, you can move between weeks to see how the dial and the advice change.</p>
       <div className="mt-3 flex items-center gap-2">
@@ -462,13 +462,13 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
       <div className="flex items-center gap-4">
         <ProductArt productId={p.id} size="sm" />
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-primary">Your plan</p>
+          <p className="text-sm font-semibold text-brand-ink">Your plan</p>
           <h1 className="mt-0.5 text-2xl font-extrabold leading-tight">{p.name}</h1>
         </div>
       </div>
       <ViewLink url={p.url} className="mt-1" />
       {switched && (
-        <div key={p.id} className="animate-rise mt-4 rounded-[20px] border-2 border-primary bg-accent p-4" role="status">
+        <div key={p.id} className="animate-rise mt-4 rounded-[20px] border-2 border-highlight bg-accent p-4" role="status">
           <p className="font-bold">You've switched to {p.name}</p>
           <p className="mt-1 text-sm text-muted-foreground">Your plan starts again from week 1, with a timeline for this product. Your check-ins for {switched.from} have been cleared.</p>
           <div className="mt-2 flex gap-2">
@@ -495,7 +495,7 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
       <DemoBar week={week} max={p.total + 4} onJump={jump} onIrritate={() => checkIn("irritated")} onPack={() => jump(p.pack)} onReset={resetDemo} />
 
       {packOut && (
-        <div className="mt-4 rounded-[20px] border-2 border-primary bg-accent p-5">
+        <div className="mt-4 rounded-[20px] border-2 border-highlight bg-accent p-5">
           <h2 className="text-lg font-bold">Your pack may be running low</h2>
           <p className="mt-1">{last?.status === "better" ? "It's going well, so this is a great time to keep going. The next few weeks are the ones that count." : week < p.expectedBy ? `It's still early days. Most people notice a first sign around week ${p.expectedBy}, so reordering keeps your progress going.` : "You can reorder to keep going, or try the other option if this one doesn't feel quite right."}</p>
           <div className="mt-3 grid gap-2"><ExtBtn href={p.url} variant="primary">Reorder</ExtBtn>{alt && <Btn variant="outline" onClick={switchAlt}>Try the other option</Btn>}</div>
@@ -576,7 +576,7 @@ function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onNextWeek, on
           <Btn variant="outline" onClick={onNextWeek}>Next week <ChevronRight className="size-4" /></Btn>
         </div>
       </div>
-      <button onClick={onUndo} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline">Change my answer</button>
+      <button onClick={onUndo} className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline-offset-4 hover:underline">Change my answer</button>
       <p className="mt-1 text-xs text-muted-foreground">This is general guidance, not medical advice.</p>
     </div>
   );
