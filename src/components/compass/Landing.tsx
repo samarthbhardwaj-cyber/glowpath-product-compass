@@ -78,7 +78,7 @@ function DropOff() {
         <path d="M200 30 H296" pathLength={1} className="draw-line fill-none stroke-success" strokeWidth="4" strokeLinecap="round" />
       </svg>
       {people.map((p, i) => (
-        <span key={i} className={p.stop ? "walker walker-stop bg-destructive" : "walker bg-highlight"}
+        <span key={i} className={p.stop ? "walker walker-stop bg-destructive" : "walker bg-success"}
           style={{ ["--to" as string]: `${p.to}%`, ["--d" as string]: `${i * 90}ms`, top: `${30 + (i % 3) * 9}px` }} />
       ))}
       <div className="absolute top-[92px] left-0 text-xs font-semibold text-destructive">Weeks 1–2<br />Many stop here</div>
