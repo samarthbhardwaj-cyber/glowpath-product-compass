@@ -12,7 +12,7 @@ import { Dial } from "./Dial";
 import { ProductArt } from "./ProductArt";
 import { Landing } from "./Landing";
 import { Ambient, LogoCompass, QuizBottle } from "./Ambient";
-import { WEEKDAYS, buildIcs, describe, googleCalendarUrl } from "@/lib/reminder";
+import { WEEKDAYS, describe, googleCalendarUrl } from "@/lib/reminder";
 
 type Screen = "landing" | "concerns" | "safety" | "consult" | "quiz" | "result" | "expect" | "plan";
 const ORDER: Screen[] = ["landing", "concerns", "safety", "consult", "quiz", "result", "expect", "plan"];
@@ -330,21 +330,6 @@ function ReminderCard({ productName, weeks }: { productName: string; weeks: numb
   const opts = { productName, weekday: day, hour, minute, weeks, appUrl: window.location.origin };
   const when = describe(day, hour, minute);
   const field = "mt-1 block min-h-11 w-full rounded-2xl border border-input bg-background px-3 text-base font-normal focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50";
-  const addToDevice = () => {
-    const ics = buildIcs(opts);
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (ios) {
-      // iPhone and iPad open calendar data straight into the "Add to Calendar" sheet.
-      window.location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
-    } else {
-      const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-      const a = document.createElement("a");
-      a.href = url; a.download = "compass-weekly-check-in.ics";
-      document.body.appendChild(a); a.click(); a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }
-    setAdded(when);
-  };
   return (
     <Card className="mt-4">
       <h2 className="text-xl font-bold">Get a weekly reminder</h2>
@@ -365,9 +350,8 @@ function ReminderCard({ productName, weeks }: { productName: string; weeks: numb
           className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-base font-semibold text-primary-foreground transition-[background-color,transform] duration-200 hover:bg-primary/90 active:scale-[0.98] focus-visible:outline-hidden focus-visible:ring-3 focus-visible:ring-ring/50">
           Add to Google Calendar <ExternalLink className="size-4" aria-hidden="true" />
         </a>
-        <Btn variant="outline" onClick={addToDevice}>Add to Apple or Outlook calendar</Btn>
       </div>
-      {added && <p role="status" className="animate-rise mt-3 text-sm font-semibold">Your calendar should now offer a reminder {added}. If nothing opened, check your downloads for the calendar file.</p>}
+      {added && <p role="status" className="animate-rise mt-3 text-sm font-semibold">Google Calendar should now be open with a reminder {added}, ready for you to save.</p>}
       <p className="mt-3 text-xs text-muted-foreground">The reminder lives in your own calendar. Compass doesn't store it or send you anything.</p>
     </Card>
   );
