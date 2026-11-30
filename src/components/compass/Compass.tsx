@@ -569,9 +569,52 @@ function trendLine(list: Plan["checkins"]): string {
   return `Things have been steady since week ${first.week}. Your timeline shows what to expect next.`;
 }
 
+const ROWS: CheckStatus[] = ["better", "same", "worse", "irritated"];
+const ROW_LABEL: Record<CheckStatus, string> = { better: "Better", same: "Same", worse: "Worse", irritated: "Irritated" };
+
+/** One column per week, one row per answer, and a line linking each week's latest answer. */
+function WeekChart({ list, now }: { list: Plan["checkins"]; now: number }) {
+  const latest = new Map<number, Plan["checkins"][number]>();
+  for (const c of list) latest.set(c.week, c); // list is sorted, so the last answer in a week wins
+  const pts = [...latest.values()].sort((a, b) => a.week - b.week);
+  const weeks = Math.max(4, now, ...latest.keys());
+  const x = (w: number) => ((w - 0.5) / weeks) * 100;
+  const y = (st: CheckStatus) => ((LEVEL[st] + 0.5) / ROWS.length) * 100;
+  const every = weeks <= 12 ? 1 : weeks <= 20 ? 2 : 4;
+  const summary = pts.map((c) => `Week ${c.week}: ${LABEL[c.status].toLowerCase()}`).join(". ");
+  return (
+    <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-2" role="img" aria-label={`Check-ins by week. ${summary}.`}>
+      <div className="grid h-[136px] grid-rows-4 text-[11px] font-semibold text-muted-foreground" aria-hidden="true">
+        {ROWS.map((r) => <span key={r} className="flex items-center justify-end">{ROW_LABEL[r]}</span>)}
+      </div>
+      <div className="relative h-[136px] overflow-hidden rounded-xl border border-border bg-background/60" aria-hidden="true">
+        <div className="absolute inset-y-0 bg-accent" style={{ left: `${((Math.min(now, weeks) - 1) / weeks) * 100}%`, width: `${100 / weeks}%` }} />
+        {ROWS.map((r) => <div key={r} className="absolute inset-x-0 border-t border-dashed border-border" style={{ top: `${y(r)}%` }} />)}
+        {Array.from({ length: weeks - 1 }, (_, i) => <div key={i} className="absolute inset-y-0 border-l border-border/60" style={{ left: `${((i + 1) / weeks) * 100}%` }} />)}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+          <polyline points={pts.map((c) => `${x(c.week)},${y(c.status)}`).join(" ")} className="fill-none stroke-muted-foreground"
+            strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        </svg>
+        {pts.map((c) => (
+          <span key={c.week} className={cn("absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card shadow-sm", DOT[c.status])}
+            style={{ left: `${x(c.week)}%`, top: `${y(c.status)}%` }} />
+        ))}
+      </div>
+      <span />
+      <div className="relative mt-1.5 h-4 text-[11px] font-semibold tabular-nums text-muted-foreground" aria-hidden="true">
+        {Array.from({ length: weeks }, (_, i) => i + 1).filter((w) => every === 1 || w === 1 || w % every === 0 || w === now).map((w) => (
+          <span key={w} className={cn("absolute -translate-x-1/2", w === now && "text-brand-ink")} style={{ left: `${x(w)}%` }}>{w}</span>
+        ))}
+      </div>
+      <span />
+      <p className="mt-1 text-center text-[11px] text-muted-foreground" aria-hidden="true">Week · this week is shaded</p>
+    </div>
+  );
+}
+
 function History({ plan }: { plan: Plan }) {
   const list = [...plan.checkins].sort((x, y) => x.week - y.week || x.at - y.at);
-  const maxWeek = Math.max(4, ...list.map((c) => c.week));
+  const repeats = new Set(list.map((c) => c.week)).size < list.length;
   return (
     <section className="mt-8" aria-labelledby="history-h">
       <h2 id="history-h" className="text-xl font-bold">Your check-ins so far</h2>
@@ -581,18 +624,8 @@ function History({ plan }: { plan: Plan }) {
         <>
           <Card className="mt-3">
             <p className="font-semibold">{trendLine(list)}</p>
-            <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-3" aria-hidden="true">
-              <div className="flex flex-col justify-between py-1 text-xs text-muted-foreground">
-                {(["better", "same", "worse", "irritated"] as CheckStatus[]).map((s) => <span key={s} className="h-5 leading-5">{LABEL[s]}</span>)}
-              </div>
-              <div className="relative h-[116px] rounded-xl bg-muted">
-                {list.map((c) => (
-                  <span key={c.at} className={cn("absolute size-3.5 -translate-x-1/2 rounded-full border-2 border-card", DOT[c.status])}
-                    style={{ left: `${6 + ((c.week - 1) / Math.max(1, maxWeek - 1)) * 88}%`, top: `${4 + LEVEL[c.status] * 30}px` }} />
-                ))}
-              </div>
-            </div>
-            <div className="mt-1 flex justify-between pl-16 text-xs text-muted-foreground"><span>Week 1</span><span>Week {maxWeek}</span></div>
+            <WeekChart list={list} now={weekOf(plan)} />
+            {repeats && <p className="mt-2 text-xs text-muted-foreground">If you checked in more than once in a week, the chart shows your latest answer.</p>}
           </Card>
           <ol className="mt-3 space-y-2">
             {[...list].reverse().map((c) => (
