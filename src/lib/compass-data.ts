@@ -8,6 +8,8 @@ export interface Product {
   id: string; name: string; size: string; source: Source; url: string;
   howTo: string[]; notFor: string[]; goodToKnow: string[];
   phases: Phase[]; expectedBy: number; total: number; pack: number; acid: boolean;
+  /** Taken by mouth (gummies), so skin-care advice like "rinse the area" never applies. */
+  oral?: boolean;
 }
 
 const twelve = (src: Source): Phase[] => [
@@ -47,14 +49,14 @@ export const PRODUCTS: Record<string, Product> = {
     howTo: ["Have one gummy a day.", "It's best taken after a meal."],
     notFor: ["You're nursing and haven't checked with your doctor yet.", "You've been advised to avoid supplements."],
     goodToKnow: ["Nothing goes on your scalp.", "The product page suggests a 3-month routine for visible results.", "It's vegetarian, with no added refined sugar."],
-    phases: gummyPhases("page"), expectedBy: 12, total: 24, pack: 4, acid: false,
+    phases: gummyPhases("page"), expectedBy: 12, total: 24, pack: 4, acid: false, oral: true,
   },
   postGummies: {
     id: "postGummies", name: "Hair Gummies for Post-Pregnancy Hair Fall", size: "30 gummies", source: "illustrative", url: "https://bebodywise.com/product/biotin-hair-gummies-breastfeeding-moms-30n-xp",
     howTo: ["Have one gummy a day, after a meal."],
     notFor: ["You've been advised to avoid supplements.", "You're nursing and haven't checked with your doctor yet."],
     goodToKnow: ["Hair fall after having a baby is very common, and it often settles with time."],
-    phases: gummyPhases("illustrative"), expectedBy: 12, total: 24, pack: 4, acid: false,
+    phases: gummyPhases("illustrative"), expectedBy: 12, total: 24, pack: 4, acid: false, oral: true,
   },
   frizzSerum: {
     id: "frizzSerum", name: "Frizz Control and Damage Repair Hair Serum", size: "100 ml", source: "illustrative", url: "https://bebodywise.com/product/anti-frizz-serum",
@@ -154,7 +156,7 @@ export const PRODUCTS: Record<string, Product> = {
       { from: 1, to: 4, title: "Building the routine", text: "Take it at the same time each evening. Changes to sleep are usually gradual.", source: "illustrative" },
       { from: 5, to: 8, title: "Settling in", text: "Some people start to notice they unwind a little more easily.", source: "illustrative" },
       { from: 9, to: 16, title: "A fair time to judge", text: "The product page suggests 3 to 4 months for a noticeable difference.", source: "page" },
-    ], expectedBy: 12, total: 16, pack: 4, acid: false,
+    ], expectedBy: 12, total: 16, pack: 4, acid: false, oral: true,
   },
 };
 

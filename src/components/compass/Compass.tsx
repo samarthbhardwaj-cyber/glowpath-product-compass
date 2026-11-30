@@ -202,7 +202,7 @@ function Quiz({ concern, index, answers, onAnswer, onBack }: { concern: ConcernI
       <div className="flex items-end justify-between gap-4">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-muted-foreground">Question {index + 1} of {c.questions.length}</p>
-          <h1 className="mt-2 text-3xl font-extrabold">{q.text}</h1>
+          <h1 className="mt-2 text-[1.6rem] leading-tight font-extrabold min-[380px]:text-3xl">{q.text}</h1>
         </div>
         <QuizBottle kind={BOTTLE[concern]} progress={fill} />
       </div>
@@ -472,7 +472,7 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
       {packOut && (
         <div className="mt-4 rounded-[20px] border-2 border-highlight bg-accent p-5">
           <h2 className="text-lg font-bold">Your pack may be running low</h2>
-          <p className="mt-1">{last?.status === "better" ? "It's going well, so this is a great time to keep going. The next few weeks are the ones that count." : week < p.expectedBy ? `It's still early days. Most people notice a first sign around week ${p.expectedBy}, so reordering keeps your progress going.` : "You can reorder to keep going, or try the other option if this one doesn't feel quite right."}</p>
+          <p className="mt-1">{last?.status === "better" ? "It's going well, so this is a great time to keep going. The next few weeks are the ones that count." : week < p.expectedBy ? `It's still early days. Most people notice a first sign around week ${p.expectedBy}, so reordering keeps your progress going.` : alt ? "You can reorder to keep going, or try the other option if this one doesn't feel quite right." : "You can reorder to keep going. Your timeline below shows what to expect next."}</p>
           <div className="mt-3 grid gap-2"><ExtBtn href={p.url} variant="primary">Reorder</ExtBtn>{alt && <Btn variant="outline" onClick={switchAlt}>Try the other option</Btn>}</div>
           <p className="mt-2 text-xs text-muted-foreground">The pack length shown here is an estimate for this demo.</p>
         </div>
@@ -523,12 +523,16 @@ function ResponseCard({ kind, prev, week, plan, onSwitch, onDone, onNextWeek, on
   const content: Record<ResponseKind, { title: string; tone: string; body: ReactNode; actions?: ReactNode }> = {
     better: { title: "That's a great sign", tone: "border-success", body: next ? `Keep going. Next up, around week ${next.from}: ${next.title.toLowerCase()}.` : "You're in the final stretch, so keep it steady." },
     "same-ok": { title: "No change yet is completely normal", tone: "border-primary", body: <><p>Most people don't notice much before about week {p.expectedBy}, so you're right on track.</p><p className="mt-2"><b>A quick tip:</b> {p.howTo[0]}</p></> },
-    "same-late": { title: "Still no change? Let's look at your options", tone: "border-caution",
+    "same-late": { title: alt || fairTrial ? "Still no change? Let's look at your options" : "Still no change? Give it a little more time", tone: "border-caution",
       body: fairTrial ? "You've given it a really fair try. It may not be the right fit, or something else may be going on, and a short consult could save you another pack."
-        : "It might help to double-check how you're using it and give it a few more weeks, or you could try the other option.",
+        : alt ? "It might help to double-check how you're using it and give it a few more weeks, or you could try the other option." : "It might help to double-check how you're using it and give it a few more weeks.",
       actions: <>{alt && <Btn onClick={onSwitch}>Try the other option: {alt.name}</Btn>}{consult}</> },
-    worse: { title: "Let's ease off a little", tone: "border-caution", body: softer ? "A short flare-up can happen early on. Try using it every other day for a week, or switch to the gentler option." : "A short flare-up can happen early on. Try using it every other day for a week, and keep checking in.", actions: <>{gentler}{consult}</> },
-    irritated: { title: "Let's give your skin a break", tone: "border-destructive", body: (
+    worse: p.oral
+      ? { title: "Let's keep an eye on it", tone: "border-caution", body: "Things can go up and down from week to week. Keep taking it as directed and keep checking in. If it keeps getting worse, it's worth speaking to a doctor.", actions: <>{consult}</> }
+      : { title: "Let's ease off a little", tone: "border-caution", body: softer ? "A short flare-up can happen early on. Try using it every other day for a week, or switch to the gentler option." : "A short flare-up can happen early on. Try using it every other day for a week, and keep checking in.", actions: <>{gentler}{consult}</> },
+    irritated: p.oral ? { title: "Let's pause it for now", tone: "border-destructive", body: (
+      <ul className="list-disc space-y-1 pl-5"><li>Stop taking it for now.</li><li>If you notice a rash, swelling, an upset stomach or any other reaction, speak to a doctor.</li><li>A doctor can help you decide whether to start again.</li></ul>
+    ), actions: <>{consult}</> } : { title: "Let's give your skin a break", tone: "border-destructive", body: (
       <ul className="list-disc space-y-1 pl-5"><li>Pause using it for now.</li><li>Rinse the area with plain water.</li><li>Skip any strong products on that area for a few days.</li><li>{softer ? "Once your skin feels calm, you can restart with the gentler option or use it less often." : "Once your skin feels calm, you can restart by using it less often."}</li></ul>
     ), actions: <>{gentler}{consult}</> },
   };

@@ -31,7 +31,7 @@ export function QuizBottle({ kind, progress }: { kind: BottleKind; progress: num
   const level = body.y + body.h - body.h * Math.max(0, Math.min(1, progress));
   const id = `bottle-${kind}`;
   return (
-    <svg viewBox="0 0 64 80" className="h-20 w-16 shrink-0" role="img" aria-label={`Quiz progress: ${Math.round(progress * 100)}%`}>
+    <svg viewBox="0 0 64 80" className="h-16 w-12 shrink-0 min-[380px]:h-20 min-[380px]:w-16" role="img" aria-label={`Quiz progress: ${Math.round(progress * 100)}%`}>
       <defs><clipPath id={id}><rect x={body.x} y={body.y} width={body.w} height={body.h} rx={body.r} /></clipPath></defs>
       {kind === "rollon" && <><circle cx="32" cy="10" r="7" className="fill-muted stroke-foreground" strokeWidth="2" /><rect x="25" y="16" width="14" height="8" rx="2" className="fill-foreground" /></>}
       {kind === "shampoo" && <><rect x="25" y="6" width="14" height="10" rx="3" className="fill-foreground" /><path d="M22 16 h20 l4 8 h-28 z" className="fill-muted stroke-foreground" strokeWidth="2" strokeLinejoin="round" /></>}
