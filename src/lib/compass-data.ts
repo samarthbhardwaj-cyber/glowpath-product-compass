@@ -256,6 +256,41 @@ const STRENGTH: Record<string, number> = {
   magnesium: 0,
 };
 export const isGentler = (candidate: string, than: string) => (STRENGTH[candidate] ?? 9) < (STRENGTH[than] ?? 9);
+export const strengthOf = (id: string) => STRENGTH[id] ?? 0;
+
+/**
+ * The look-alike products for each concern, for the "How it compares" card and the shelf reveal.
+ * Tags and "best for" lines restate facts already used above (product pages and the matching rules).
+ */
+export interface Variant { id: string; short: string; tags: string[]; bestFor: string }
+export const FAMILY: Record<ConcernId, Variant[]> = {
+  hair: [
+    { id: "hairSerum", short: "Hair Growth Serum", tags: ["Scalp roll-on", "Twice a day"], bestFor: "Hair fall or a wider parting, on a scalp that handles new products well." },
+    { id: "biotin", short: "Biotin Hair Gummies", tags: ["Daily gummy", "Nothing on the scalp"], bestFor: "A scalp that gets itchy or sensitive, or alongside the serum." },
+    { id: "postGummies", short: "Post-Pregnancy Hair Gummies", tags: ["Daily gummy"], bestFor: "Hair fall after having a baby." },
+    { id: "frizzSerum", short: "Frizz Control Serum", tags: ["For the lengths", "Leave-in"], bestFor: "Dry, frizzy or damaged lengths, rather than hair fall." },
+  ],
+  dandruff: [
+    { id: "zpto", short: "1% ZPTO Shampoo", tags: ["Zinc pyrithione", "200 ml"], bestFor: "A few flakes now and then, or a scalp that feels dry after washing." },
+    { id: "keto", short: "1% Ketoconazole Shampoo", tags: ["Ketoconazole", "250 ml"], bestFor: "Visible flakes and regular itching, on a scalp that doesn't feel dry." },
+  ],
+  acne: [
+    { id: "ceramide", short: "Salicylic Ceramide Body Wash", tags: ["Exfoliates", "Hydrates"], bestFor: "Skin that feels dry after a shower, or that exfoliants have bothered before." },
+    { id: "salicylic", short: "Salicylic Acid Body Wash", tags: ["Exfoliates"], bestFor: "Skin that feels comfortable, or a bit oily, after a shower." },
+  ],
+  underarm: [
+    { id: "ua4flora", short: "4% Roll On (Flora)", tags: ["4% AHA BHA", "Light scent"], bestFor: "A gentle start: skin that stings easily, frequent shaving, or odour on its own." },
+    { id: "ua4free", short: "4% Roll On (Fragrance-free)", tags: ["4% AHA BHA", "No fragrance"], bestFor: "The same gentle strength, if you'd rather skip fragrance." },
+    { id: "ua6", short: "6% Roll On (Flora)", tags: ["6% AHA BHA", "Light scent"], bestFor: "Darker underarm skin that usually handles new products well." },
+  ],
+  heels: [
+    { id: "urea20", short: "20% Urea Foot Roll On", tags: ["Once a day", "75 ml"], bestFor: "Dry, rough heels and visible cracks." },
+    { id: "urea30", short: "30% Urea Foot Roll On", tags: ["Twice a day", "Zero-grease"], bestFor: "Deep cracks and thick, hard skin, if you can apply it twice a day." },
+  ],
+  sleep: [
+    { id: "magnesium", short: "Magnesium Gummies", tags: ["2 gummies", "Before bed"], bestFor: "Winding down, waking in the night, or waking up tired." },
+  ],
+};
 
 export type Answers = Record<string, string>;
 export interface Recommendation { productId: string; altId: string; whys: string[]; tips: string[]; consultNudge: boolean }

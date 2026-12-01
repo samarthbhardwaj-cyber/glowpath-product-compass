@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Waves, Snowflake, CircleDot, Droplets, Moon, MoonStar, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Footprints, Equal, TrendingDown, Droplet } from "lucide-react";
+import { Waves, Snowflake, CircleDot, Droplets, Moon, MoonStar, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Footprints, Equal, TrendingDown, Droplet, Share } from "lucide-react";
 import {
-  CONCERNS, PRODUCTS, PATCH_TEST, getConcern, isGentler, recommend, responseKind, showConsult, currentPhase, nextPhase,
+  CONCERNS, FAMILY, PRODUCTS, PATCH_TEST, getConcern, isGentler, strengthOf, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
 } from "@/lib/compass-data";
 import { loadPlan, savePlan, newPlan, weekOf, setWeek, type Plan } from "@/lib/compass-store";
@@ -89,7 +89,7 @@ export function Compass() {
               }} />
           )}
           {screen === "result" && rec && (
-            <Result rec={rec} useAlt={useAlt} onToggleAlt={() => setUseAlt(!useAlt)}
+            <Result concern={concern} rec={rec} useAlt={useAlt} onToggleAlt={() => setUseAlt(!useAlt)}
               reveal={revealed !== rec} onRevealed={() => setRevealed(rec)}
               onBack={() => go("quiz")} onNext={() => go("expect")} />
           )}
@@ -255,20 +255,95 @@ function Finding() {
   );
 }
 
-function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }: { rec: Recommendation; useAlt: boolean; onToggleAlt: () => void; onBack: () => void; onNext: () => void; reveal: boolean; onRevealed: () => void }) {
+/** Shelf reveal timing: bottles arrive, each is checked in turn, then the match lifts out. */
+const shelfPickAt = (n: number) => 700 + n * 340;
+const shelfDone = (n: number) => shelfPickAt(n) + 1300;
+
+/** Result reveal: the look-alike options line up on a shelf, each is checked, and the match lifts out. */
+function Shelf({ ids, matchId }: { ids: string[]; matchId: string }) {
+  const [picked, setPicked] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setPicked(true), shelfPickAt(ids.length));
+    return () => window.clearTimeout(id);
+  }, [ids.length]);
+  return (
+    <div className="grid min-h-[60vh] place-items-center text-center" role="status">
+      <div className="w-full">
+        <div className="mx-auto max-w-[380px] px-2">
+          <div className="-mb-1.5 flex items-end justify-center gap-2 px-3">
+            {ids.map((id, i) => (
+              <div key={id} style={{ ["--i" as string]: i }}
+                className={cn("shelf-item min-w-0 max-w-[92px] flex-1", picked && (id === matchId ? "shelf-pick" : "shelf-dim"))}>
+                <ProductArt productId={id} size="shelf" />
+              </div>
+            ))}
+          </div>
+          <div className="shelf-plank h-2.5 rounded-full bg-border" />
+        </div>
+        <p className="mt-8 font-heading text-xl font-extrabold">{picked ? "Found your match" : `Comparing ${ids.length} similar options`}</p>
+        <p className="mt-1 text-muted-foreground">{picked ? "Here's why it suits you…" : "Matching your answers to the right one…"}</p>
+      </div>
+    </div>
+  );
+}
+
+/** "How it compares": the near-identical options side by side, so the choice is never a guess. */
+function Compare({ concern, current, matchId }: { concern: ConcernId; current: string; matchId: string }) {
+  const fam = FAMILY[concern];
+  if (fam.length < 2) return null;
+  // A strength meter only makes sense when every option goes on the skin or scalp.
+  const meter = fam.every((v) => strengthOf(v.id) >= 1);
+  return (
+    <Card className="mt-3">
+      <h2 className="text-lg font-bold">How it compares</h2>
+      <p className="mt-1 text-sm text-muted-foreground">These look alike, so here's what sets each one apart.</p>
+      <ul className="mt-2 divide-y divide-border">
+        {fam.map((v) => {
+          const on = v.id === current;
+          const level = strengthOf(v.id);
+          return (
+            <li key={v.id} className="flex gap-3 py-3">
+              <ProductArt productId={v.id} size="sm" className={cn("transition-shadow", on ? "ring-2 ring-highlight" : "opacity-80")} />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <p className="font-bold leading-snug">{v.short}</p>
+                  {on && <span className="rounded-full bg-highlight px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-highlight-foreground">{v.id === matchId ? "Your match" : "Showing"}</span>}
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {meter && (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold" aria-label={level > 1 ? "Stronger" : "Gentler"}>
+                      <span className="flex gap-0.5" aria-hidden="true">{[1, 2].map((n) => <i key={n} className={cn("h-1.5 w-3 rounded-full", n <= level ? "bg-highlight" : "bg-border")} />)}</span>
+                      <span aria-hidden="true">{level > 1 ? "Stronger" : "Gentler"}</span>
+                    </span>
+                  )}
+                  {v.tags.map((t) => <span key={t} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold">{t}</span>)}
+                </div>
+                <p className="mt-1.5 text-sm text-muted-foreground"><span className="font-semibold text-foreground">Best for:</span> {v.bestFor}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+function Result({ concern, rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }: { concern: ConcernId; rec: Recommendation; useAlt: boolean; onToggleAlt: () => void; onBack: () => void; onNext: () => void; reveal: boolean; onRevealed: () => void }) {
   const p = PRODUCTS[useAlt ? rec.altId : rec.productId];
   const alt = PRODUCTS[useAlt ? rec.productId : rec.altId];
+  const shelf = FAMILY[concern].map((v) => v.id);
+  const useShelf = shelf.length > 1 && shelf.includes(rec.productId);
   const [searching, setSearching] = useState(reveal);
   useEffect(() => {
     if (!reveal) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(() => { setSearching(false); onRevealed(); }, reduce ? 0 : 1800);
+    const id = window.setTimeout(() => { setSearching(false); onRevealed(); }, reduce ? 0 : useShelf ? shelfDone(shelf.length) : 1800);
     return () => window.clearTimeout(id);
     // run once per mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (!p) return null;
-  if (searching) return <Finding />;
+  if (searching) return useShelf ? <Shelf ids={shelf} matchId={rec.productId} /> : <Finding />;
   const gentlerAlt = !!alt && isGentler(alt.id, p.id);
   const altLabel = gentlerAlt ? "Gentler option" : "Another option";
   const good = [...p.goodToKnow.filter((g) => !(p.acid && /patch test first/i.test(g))), ...rec.tips, ...(p.acid ? [PATCH_TEST] : [])];
@@ -286,6 +361,7 @@ function Result({ rec, useAlt, onToggleAlt, onBack, onNext, reveal, onRevealed }
         <ViewLink url={p.url} className="mt-1" />
       </div>
       <Card className="mt-4"><h2 className="text-lg font-bold">Why it suits you</h2><List items={rec.whys} /></Card>
+      <Compare concern={concern} current={p.id} matchId={rec.productId} />
       <Card className="mt-3"><h2 className="text-lg font-bold">How to use it</h2><List items={p.howTo} /></Card>
       <Card className="mt-3 border-caution/60"><h2 className="text-lg font-bold text-caution-ink">It may not suit you if</h2><List items={p.notFor} tone="caution" /></Card>
       <Card className="mt-3"><h2 className="text-lg font-bold">Good to know</h2><List items={good} /></Card>
@@ -353,6 +429,72 @@ function ReminderCard({ productName, weeks }: { productName: string; weeks: numb
       </div>
       {added && <p role="status" className="animate-rise mt-3 text-sm font-semibold">Google Calendar should now be open with a reminder {added}, ready for you to save.</p>}
       <p className="mt-3 text-xs text-muted-foreground">The reminder lives in your own calendar. Compass doesn't store it or send you anything.</p>
+    </Card>
+  );
+}
+
+type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+const INSTALL_KEY = "compass.install.hidden";
+
+/**
+ * "Add to home screen": a weekly check-in is easier when Compass is one tap away.
+ * Chrome and Edge get a real install button; iPhone and iPad get the Share-menu steps.
+ * Hidden once installed, when already running from the home screen, or after "Not now".
+ */
+function InstallCard() {
+  const [mode, setMode] = useState<"none" | "prompt" | "ios" | "done">("none");
+  useEffect(() => {
+    const w = window as Window & { __installPrompt?: InstallPrompt | undefined };
+    const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
+    let hidden = false;
+    try { hidden = !!localStorage.getItem(INSTALL_KEY); } catch { /* ignore */ }
+    if (standalone || hidden) return;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (w.__installPrompt) setMode("prompt");
+    else if (ios) setMode("ios");
+    const ready = () => setMode("prompt");
+    const installed = () => setMode("done");
+    window.addEventListener("compass:installable", ready);
+    window.addEventListener("appinstalled", installed);
+    return () => { window.removeEventListener("compass:installable", ready); window.removeEventListener("appinstalled", installed); };
+  }, []);
+  if (mode === "none") return null;
+  const hide = () => { try { localStorage.setItem(INSTALL_KEY, "1"); } catch { /* ignore */ } setMode("none"); };
+  const install = async () => {
+    const w = window as Window & { __installPrompt?: InstallPrompt | undefined };
+    const evt = w.__installPrompt;
+    if (!evt) return;
+    w.__installPrompt = undefined;
+    await evt.prompt();
+    const { outcome } = await evt.userChoice;
+    setMode(outcome === "accepted" ? "done" : "none");
+  };
+  return (
+    <Card className="mt-4">
+      <div className="flex items-center gap-3">
+        <img src="/icon-192.png" alt="" className="size-12 shrink-0 rounded-xl shadow-card" />
+        <h2 className="min-w-0 text-xl font-bold leading-tight">{mode === "done" ? "Compass is on your home screen" : "Keep Compass on your home screen"}</h2>
+      </div>
+      <p className="mt-3 text-muted-foreground">
+        {mode === "done" ? "Open it from your home screen each week. It opens full screen, like an app."
+          : "Your weekly check-in is quicker when it's one tap away. It opens full screen, like an app, and nothing is shared."}
+      </p>
+      {mode === "prompt" && (
+        <div className="mt-4 grid gap-1">
+          <Btn onClick={install}>Add to home screen</Btn>
+          <Btn variant="ghost" className="min-h-11 text-sm" onClick={hide}>Not now</Btn>
+        </div>
+      )}
+      {mode === "ios" && (
+        <>
+          <ol className="mt-4 space-y-2">
+            <li className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-brand-ink">1</span><span>Tap the Share button <Share className="inline size-4 align-[-2px]" aria-label="(the square with an arrow)" /> in your browser.</span></li>
+            <li className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-brand-ink">2</span><span>Choose <b>Add to Home Screen</b>.</span></li>
+          </ol>
+          <p className="mt-3 text-xs text-muted-foreground">On iPhone, the home screen version keeps its own copy, so you'll set up your plan there once.</p>
+          <Btn variant="ghost" className="mt-1 min-h-11 text-sm" onClick={hide}>Not now</Btn>
+        </>
+      )}
     </Card>
   );
 }
@@ -484,6 +626,7 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
       )}
 
       <ReminderCard productName={p.name} weeks={Math.max(4, p.total - Math.min(week, p.total) + 1)} />
+      <InstallCard />
 
       <h2 className="mt-8 text-xl font-bold">Your timeline</h2>
       <div className="mt-4"><Timeline product={p} week={week} /></div>

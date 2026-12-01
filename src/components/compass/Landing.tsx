@@ -37,6 +37,9 @@ function Words({ text, start = 0 }: { text: string; start?: number }) {
   );
 }
 
+/** Rounds SVG coordinates so server and browser maths agree (avoids a hydration mismatch). */
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
 /** Large compass rose; the needle searches, then settles. `point` swings it to a set angle. */
 function CompassRose({ size = "lg", point }: { size?: "lg" | "sm"; point?: number }) {
   return (
@@ -45,12 +48,12 @@ function CompassRose({ size = "lg", point }: { size?: "lg" | "sm"; point?: numbe
       <circle cx="100" cy="100" r="78" className="fill-none stroke-border" strokeWidth="1.5" strokeDasharray="1.5 7" />
       {Array.from({ length: 24 }, (_, i) => {
         const a = (i * Math.PI) / 12, long = i % 6 === 0;
-        return <line key={i} x1={100 + 86 * Math.sin(a)} y1={100 - 86 * Math.cos(a)} x2={100 + (long ? 72 : 79) * Math.sin(a)} y2={100 - (long ? 72 : 79) * Math.cos(a)}
+        return <line key={i} x1={r2(100 + 86 * Math.sin(a))} y1={r2(100 - 86 * Math.cos(a))} x2={r2(100 + (long ? 72 : 79) * Math.sin(a))} y2={r2(100 - (long ? 72 : 79) * Math.cos(a))}
           className={long ? "stroke-foreground" : "stroke-muted-foreground"} strokeWidth={long ? 3 : 1.5} strokeLinecap="round" />;
       })}
       {["N", "E", "S", "W"].map((d, i) => {
         const a = (i * Math.PI) / 2;
-        return <text key={d} x={100 + 58 * Math.sin(a)} y={106 - 58 * Math.cos(a)} textAnchor="middle" className={d === "N" ? "fill-brand-ink text-[17px] font-extrabold" : "fill-muted-foreground text-[15px] font-bold"}>{d}</text>;
+        return <text key={d} x={r2(100 + 58 * Math.sin(a))} y={r2(106 - 58 * Math.cos(a))} textAnchor="middle" className={d === "N" ? "fill-brand-ink text-[17px] font-extrabold" : "fill-muted-foreground text-[15px] font-bold"}>{d}</text>;
       })}
       <g className={point === undefined ? "needle-hero" : "needle-point"} style={point === undefined ? undefined : { ["--to" as string]: `${point}deg` }}>
         <path d="M93 100 L100 34 L107 100 Z" className="fill-highlight" />

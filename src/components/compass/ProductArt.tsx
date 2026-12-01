@@ -63,15 +63,15 @@ function Shape({ kind }: { kind: Kind }) {
   }
 }
 
-export function ProductArt({ productId, size = "lg", className }: { productId: string; size?: "sm" | "lg"; className?: string }) {
+export function ProductArt({ productId, size = "lg", className }: { productId: string; size?: "sm" | "lg" | "shelf"; className?: string }) {
   const a = ART[productId];
   if (!a) return null;
   const band = a.kind === "gummy" ? { x: 26, w: 68, y: 76 } : a.kind === "shampoo" || a.kind === "pump" ? { x: 32, w: 56, y: 78 } : { x: 38, w: 44, y: 78 };
   const long = a.label.length > 4;
+  const box = size === "lg" ? "relative h-48 rounded-[24px] bg-secondary" : size === "shelf" ? "w-full" : "size-16 shrink-0 rounded-2xl bg-secondary";
   return (
-    <div className={cn("grid place-items-center overflow-hidden",
-      size === "lg" ? "relative h-48 rounded-[24px] bg-secondary" : "size-16 shrink-0 rounded-2xl bg-secondary", className)}>
-      <svg viewBox="0 0 120 140" className={size === "lg" ? "h-40" : "h-14"} role="img" aria-label={`Illustration of ${a.desc}`}>
+    <div className={cn("grid place-items-center overflow-hidden", box, className)}>
+      <svg viewBox="0 0 120 140" className={size === "lg" ? "h-40" : size === "shelf" ? "h-auto w-full" : "h-14"} role="img" aria-label={`Illustration of ${a.desc}`}>
         <ellipse cx="60" cy="130" rx="40" ry="5" className="fill-foreground/10" />
         <Shape kind={a.kind} />
         <rect x={band.x} y={band.y} width={band.w} height="26" className="fill-highlight" />

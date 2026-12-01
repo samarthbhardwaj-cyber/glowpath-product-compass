@@ -23,10 +23,10 @@ The four gaps behind this: guidance doesn't reach people when they choose, nothi
 ## What Compass does
 
 1. **Safety check.** A few uncommon warning signs (for example, a scalp that's been red and flaking for weeks) route to a doctor instead of a product.
-2. **Match.** Three or four questions pick one variant from near-identical options, then explain why it suits you, who it may not suit, and what the gentler choice is.
+2. **Match.** Three or four questions pick one variant from near-identical options, then explain why it suits you, who it may not suit, and what the gentler choice is. A "How it compares" card lines up the look-alike options with their strength and who each one is best for.
 3. **Expect.** A week-by-week timeline and a compass dial show what "working" looks like, so a slow start doesn't feel like failure.
 4. **Check in.** One tap a week (better, about the same, worse or irritated) gives a clear next step: keep going, ease off, switch to a genuinely gentler variant, or, in a few defined cases, talk to a doctor.
-5. **Stay on track.** A pack-running-low prompt, a weekly Google Calendar reminder, and a chart of your check-ins over time.
+5. **Stay on track.** A pack-running-low prompt, a weekly Google Calendar reminder, a chart of your check-ins over time, and an option to add Compass to your home screen so it opens like an app.
 
 It covers six concerns drawn from the interviews: hair fall, dandruff, body acne and rough bumps, underarm odour and darkness, dry or cracked heels, and sleep.
 

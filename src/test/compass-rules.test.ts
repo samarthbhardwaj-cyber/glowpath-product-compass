@@ -65,3 +65,20 @@ describe("Compass rules", () => {
     expect(showConsult("better", "worse", true, 13, 8)).toBe(false);
   });
 });
+
+describe("Comparison families", () => {
+  it("every product the quiz can suggest (and its alternative) appears in that concern's comparison", async () => {
+    const { CONCERNS, FAMILY, PRODUCTS } = await import("@/lib/compass-data");
+    for (const c of CONCERNS) {
+      const ids = new Set(FAMILY[c.id].map((v) => v.id));
+      for (const id of ids) expect(PRODUCTS[id], id).toBeDefined();
+      // Walk every combination of answers.
+      const combos = c.questions.reduce<Record<string, string>[]>((acc, q) => acc.flatMap((a) => q.options.map((o) => ({ ...a, [q.id]: o.value }))), [{}]);
+      for (const a of combos) {
+        const r = recommend(c.id, a);
+        expect(ids.has(r.productId), `${c.id} ${r.productId}`).toBe(true);
+        if (r.altId) expect(ids.has(r.altId), `${c.id} ${r.altId}`).toBe(true);
+      }
+    }
+  });
+});
