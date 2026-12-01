@@ -257,45 +257,61 @@ function Finding() {
 
 /*
  * Shelf reveal timing (ms). Keep in step with the .shelf-* rules in styles.css.
- * Bottles land, each is checked in turn (a 650ms wobble every 550ms), there's a short pause once
- * the last one settles, the match lifts out slowly, it holds, and the scene fades out.
+ * 1. Bottles land and each is checked in turn (a 650ms wobble every 550ms).
+ * 2. Focus: a soft light gathers under the match while the others slowly grey out.
+ * 3. Lift: once the others have mostly faded, the match rises slowly, easing in and out.
+ * 4. Hold, then the scene fades out before the result appears.
  */
-const SHELF = { checkStart: 1000, checkEvery: 550, checkLength: 650, pause: 300, lift: 1800, hold: 600, fade: 450 };
-const shelfPickAt = (n: number) => SHELF.checkStart + (n - 1) * SHELF.checkEvery + SHELF.checkLength + SHELF.pause;
-const shelfDone = (n: number) => shelfPickAt(n) + SHELF.lift + SHELF.hold + SHELF.fade;
+const SHELF = { checkStart: 900, checkEvery: 550, checkLength: 650, pause: 250, focus: 900, lift: 2200, hold: 700, fade: 450 };
+const shelfFocusAt = (n: number) => SHELF.checkStart + (n - 1) * SHELF.checkEvery + SHELF.checkLength + SHELF.pause;
+const shelfLiftAt = (n: number) => shelfFocusAt(n) + SHELF.focus;
+const shelfDone = (n: number) => shelfLiftAt(n) + SHELF.lift + SHELF.hold + SHELF.fade;
 
-/** Result reveal: the look-alike options line up on a shelf, each is checked, and the match lifts out. */
+/** Result reveal: the look-alike options line up on a shelf, each is checked, and the match is gently lifted out. */
 function Shelf({ ids, matchId }: { ids: string[]; matchId: string }) {
-  const [picked, setPicked] = useState(false);
-  const [leaving, setLeaving] = useState(false);
+  const [stage, setStage] = useState<"check" | "focus" | "lift" | "leave">("check");
+  const [found, setFound] = useState(false);
   useEffect(() => {
-    const a = window.setTimeout(() => setPicked(true), shelfPickAt(ids.length));
-    const b = window.setTimeout(() => setLeaving(true), shelfDone(ids.length) - SHELF.fade);
-    return () => { window.clearTimeout(a); window.clearTimeout(b); };
+    const n = ids.length;
+    const t = [
+      window.setTimeout(() => setStage("focus"), shelfFocusAt(n)),
+      window.setTimeout(() => setStage("lift"), shelfLiftAt(n)),
+      window.setTimeout(() => setFound(true), shelfLiftAt(n) + SHELF.lift / 2),
+      window.setTimeout(() => setStage("leave"), shelfDone(n) - SHELF.fade),
+    ];
+    return () => t.forEach((id) => window.clearTimeout(id));
   }, [ids.length]);
+  const chosen = stage !== "check";
+  const lifted = stage === "lift" || stage === "leave";
   return (
-    <div className={cn("shelf-scene grid min-h-[60vh] place-items-center text-center", leaving && "shelf-leaving")} role="status">
+    <div className={cn("shelf-scene grid min-h-[60vh] place-items-center text-center", stage === "leave" && "shelf-leaving")} role="status">
       <div className="w-full">
         <div className="mx-auto max-w-[380px] px-2">
           <div className="-mb-1.5 flex items-end justify-center gap-2 px-3">
-            {ids.map((id, i) => (
-              // Outer layer: the final lift or fade. Inner layer: landing and the check wobble.
-              // Keeping them apart means the pick never cuts a wobble short.
-              <div key={id} className={cn("shelf-slot min-w-0 max-w-[92px] flex-1", picked && (id === matchId ? "shelf-pick" : "shelf-dim"))}>
-                <div className="shelf-item" style={{ ["--i" as string]: i }}>
-                  <ProductArt productId={id} size="shelf" />
+            {ids.map((id, i) => {
+              const match = id === matchId;
+              return (
+                // Three layers: the slot holds the light on the shelf (it never moves), the mover does
+                // the fade or lift, and the item does the landing and wobble, so no motion cuts another short.
+                <div key={id} className={cn("shelf-slot min-w-0 max-w-[92px] flex-1", chosen && match && "shelf-focus")}>
+                  <span className="shelf-glow" aria-hidden="true" />
+                  <div className={cn("shelf-mover", chosen && !match && "shelf-dim", lifted && match && "shelf-lift")}>
+                    <div className="shelf-item" style={{ ["--i" as string]: i }}>
+                      <ProductArt productId={id} size="shelf" />
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="shelf-plank h-2.5 rounded-full bg-border" />
         </div>
         <div className="mt-8 grid [&>*]:col-start-1 [&>*]:row-start-1">
-          <div className={cn("shelf-text", picked && "shelf-text-out")} aria-hidden={picked}>
+          <div className={cn("shelf-text", found && "shelf-text-out")} aria-hidden={found}>
             <p className="font-heading text-xl font-extrabold">Comparing {ids.length} similar options</p>
             <p className="mt-1 text-muted-foreground">Matching your answers to the right one…</p>
           </div>
-          <div className={cn("shelf-text", !picked && "shelf-text-out")} aria-hidden={!picked}>
+          <div className={cn("shelf-text", !found && "shelf-text-out")} aria-hidden={!found}>
             <p className="font-heading text-xl font-extrabold">Found your match</p>
             <p className="mt-1 text-muted-foreground">Here's why it suits you…</p>
           </div>
