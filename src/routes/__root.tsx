@@ -88,13 +88,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:description", content: "A concept prototype that matches you with one product, shows what to expect week by week and checks in with you weekly." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      // Home-screen install: browser bar colour and app title on phones.
-      { name: "theme-color", content: "#fafaf8", media: "(prefers-color-scheme: light)" },
-      { name: "theme-color", content: "#0f1012", media: "(prefers-color-scheme: dark)" },
-      { name: "mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-capable", content: "yes" },
-      { name: "apple-mobile-web-app-title", content: "Compass" },
-      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
       {
@@ -105,8 +98,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
   shellComponent: RootShell,
@@ -118,9 +109,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 // Runs before first paint: apply the saved or system theme, and mark returning visitors
 // (who have a saved plan) so the landing page doesn't flash before their plan appears.
 // The hold always lifts after 2.5s, even if the app's main script fails to load.
-// It also keeps the browser's install prompt (which can fire before React loads) for the
-// "Add to home screen" card on the plan page.
-const PRE_PAINT = `(function(){try{var d=document.documentElement,t=localStorage.getItem('compass.theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark');if(localStorage.getItem('compass.plan.v1')){d.setAttribute('data-returning','');setTimeout(function(){d.removeAttribute('data-returning')},2500);}}catch(e){}addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installPrompt=e;dispatchEvent(new Event('compass:installable'));});})();`;
+const PRE_PAINT = `(function(){try{var d=document.documentElement,t=localStorage.getItem('compass.theme');if(t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches)d.classList.add('dark');if(localStorage.getItem('compass.plan.v1')){d.setAttribute('data-returning','');setTimeout(function(){d.removeAttribute('data-returning')},2500);}}catch(e){}})();`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (

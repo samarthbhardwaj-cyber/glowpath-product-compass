@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Waves, Snowflake, CircleDot, Droplets, Moon, MoonStar, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Footprints, Equal, TrendingDown, Droplet, Share } from "lucide-react";
+import { Waves, Snowflake, CircleDot, Droplets, Moon, MoonStar, Sun, ShieldAlert, Check, ChevronDown, ChevronLeft, ChevronRight, ExternalLink, Footprints, Equal, TrendingDown, Droplet } from "lucide-react";
 import {
   CONCERNS, FAMILY, PRODUCTS, PATCH_TEST, getConcern, isGentler, strengthOf, recommend, responseKind, showConsult, currentPhase, nextPhase,
   type Answers, type ConcernId, type CheckStatus, type Recommendation, type ResponseKind,
@@ -255,33 +255,51 @@ function Finding() {
   );
 }
 
-/** Shelf reveal timing: bottles arrive, each is checked in turn, then the match lifts out. */
-const shelfPickAt = (n: number) => 700 + n * 340;
-const shelfDone = (n: number) => shelfPickAt(n) + 1300;
+/*
+ * Shelf reveal timing (ms). Keep in step with the .shelf-* rules in styles.css.
+ * Bottles land, each is checked in turn (a 650ms wobble every 550ms), there's a short pause once
+ * the last one settles, the match lifts out slowly, it holds, and the scene fades out.
+ */
+const SHELF = { checkStart: 1000, checkEvery: 550, checkLength: 650, pause: 300, lift: 1800, hold: 600, fade: 450 };
+const shelfPickAt = (n: number) => SHELF.checkStart + (n - 1) * SHELF.checkEvery + SHELF.checkLength + SHELF.pause;
+const shelfDone = (n: number) => shelfPickAt(n) + SHELF.lift + SHELF.hold + SHELF.fade;
 
 /** Result reveal: the look-alike options line up on a shelf, each is checked, and the match lifts out. */
 function Shelf({ ids, matchId }: { ids: string[]; matchId: string }) {
   const [picked, setPicked] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   useEffect(() => {
-    const id = window.setTimeout(() => setPicked(true), shelfPickAt(ids.length));
-    return () => window.clearTimeout(id);
+    const a = window.setTimeout(() => setPicked(true), shelfPickAt(ids.length));
+    const b = window.setTimeout(() => setLeaving(true), shelfDone(ids.length) - SHELF.fade);
+    return () => { window.clearTimeout(a); window.clearTimeout(b); };
   }, [ids.length]);
   return (
-    <div className="grid min-h-[60vh] place-items-center text-center" role="status">
+    <div className={cn("shelf-scene grid min-h-[60vh] place-items-center text-center", leaving && "shelf-leaving")} role="status">
       <div className="w-full">
         <div className="mx-auto max-w-[380px] px-2">
           <div className="-mb-1.5 flex items-end justify-center gap-2 px-3">
             {ids.map((id, i) => (
-              <div key={id} style={{ ["--i" as string]: i }}
-                className={cn("shelf-item min-w-0 max-w-[92px] flex-1", picked && (id === matchId ? "shelf-pick" : "shelf-dim"))}>
-                <ProductArt productId={id} size="shelf" />
+              // Outer layer: the final lift or fade. Inner layer: landing and the check wobble.
+              // Keeping them apart means the pick never cuts a wobble short.
+              <div key={id} className={cn("shelf-slot min-w-0 max-w-[92px] flex-1", picked && (id === matchId ? "shelf-pick" : "shelf-dim"))}>
+                <div className="shelf-item" style={{ ["--i" as string]: i }}>
+                  <ProductArt productId={id} size="shelf" />
+                </div>
               </div>
             ))}
           </div>
           <div className="shelf-plank h-2.5 rounded-full bg-border" />
         </div>
-        <p className="mt-8 font-heading text-xl font-extrabold">{picked ? "Found your match" : `Comparing ${ids.length} similar options`}</p>
-        <p className="mt-1 text-muted-foreground">{picked ? "Here's why it suits you…" : "Matching your answers to the right one…"}</p>
+        <div className="mt-8 grid [&>*]:col-start-1 [&>*]:row-start-1">
+          <div className={cn("shelf-text", picked && "shelf-text-out")} aria-hidden={picked}>
+            <p className="font-heading text-xl font-extrabold">Comparing {ids.length} similar options</p>
+            <p className="mt-1 text-muted-foreground">Matching your answers to the right one…</p>
+          </div>
+          <div className={cn("shelf-text", !picked && "shelf-text-out")} aria-hidden={!picked}>
+            <p className="font-heading text-xl font-extrabold">Found your match</p>
+            <p className="mt-1 text-muted-foreground">Here's why it suits you…</p>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -433,72 +451,6 @@ function ReminderCard({ productName, weeks }: { productName: string; weeks: numb
   );
 }
 
-type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
-const INSTALL_KEY = "compass.install.hidden";
-
-/**
- * "Add to home screen": a weekly check-in is easier when Compass is one tap away.
- * Chrome and Edge get a real install button; iPhone and iPad get the Share-menu steps.
- * Hidden once installed, when already running from the home screen, or after "Not now".
- */
-function InstallCard() {
-  const [mode, setMode] = useState<"none" | "prompt" | "ios" | "done">("none");
-  useEffect(() => {
-    const w = window as Window & { __installPrompt?: InstallPrompt | undefined };
-    const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone;
-    let hidden = false;
-    try { hidden = !!localStorage.getItem(INSTALL_KEY); } catch { /* ignore */ }
-    if (standalone || hidden) return;
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    if (w.__installPrompt) setMode("prompt");
-    else if (ios) setMode("ios");
-    const ready = () => setMode("prompt");
-    const installed = () => setMode("done");
-    window.addEventListener("compass:installable", ready);
-    window.addEventListener("appinstalled", installed);
-    return () => { window.removeEventListener("compass:installable", ready); window.removeEventListener("appinstalled", installed); };
-  }, []);
-  if (mode === "none") return null;
-  const hide = () => { try { localStorage.setItem(INSTALL_KEY, "1"); } catch { /* ignore */ } setMode("none"); };
-  const install = async () => {
-    const w = window as Window & { __installPrompt?: InstallPrompt | undefined };
-    const evt = w.__installPrompt;
-    if (!evt) return;
-    w.__installPrompt = undefined;
-    await evt.prompt();
-    const { outcome } = await evt.userChoice;
-    setMode(outcome === "accepted" ? "done" : "none");
-  };
-  return (
-    <Card className="mt-4">
-      <div className="flex items-center gap-3">
-        <img src="/icon-192.png" alt="" className="size-12 shrink-0 rounded-xl shadow-card" />
-        <h2 className="min-w-0 text-xl font-bold leading-tight">{mode === "done" ? "Compass is on your home screen" : "Keep Compass on your home screen"}</h2>
-      </div>
-      <p className="mt-3 text-muted-foreground">
-        {mode === "done" ? "Open it from your home screen each week. It opens full screen, like an app."
-          : "Your weekly check-in is quicker when it's one tap away. It opens full screen, like an app, and nothing is shared."}
-      </p>
-      {mode === "prompt" && (
-        <div className="mt-4 grid gap-1">
-          <Btn onClick={install}>Add to home screen</Btn>
-          <Btn variant="ghost" className="min-h-11 text-sm" onClick={hide}>Not now</Btn>
-        </div>
-      )}
-      {mode === "ios" && (
-        <>
-          <ol className="mt-4 space-y-2">
-            <li className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-brand-ink">1</span><span>Tap the Share button <Share className="inline size-4 align-[-2px]" aria-label="(the square with an arrow)" /> in your browser.</span></li>
-            <li className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-brand-ink">2</span><span>Choose <b>Add to Home Screen</b>.</span></li>
-          </ol>
-          <p className="mt-3 text-xs text-muted-foreground">On iPhone, the home screen version keeps its own copy, so you'll set up your plan there once.</p>
-          <Btn variant="ghost" className="mt-1 min-h-11 text-sm" onClick={hide}>Not now</Btn>
-        </>
-      )}
-    </Card>
-  );
-}
-
 function DemoBar({ week, max, onJump, onIrritate, onPack, onReset }: { week: number; max: number; onJump: (w: number) => void; onIrritate: () => void; onPack: () => void; onReset: () => void }) {
   return (
     <section className="mt-4 rounded-[20px] border-2 border-dashed border-highlight/50 bg-card p-4" aria-labelledby="demo-h">
@@ -626,7 +578,6 @@ function PlanHome({ plan, setPlan, onStartOver }: { plan: Plan; setPlan: (p: Pla
       )}
 
       <ReminderCard productName={p.name} weeks={Math.max(4, p.total - Math.min(week, p.total) + 1)} />
-      <InstallCard />
 
       <h2 className="mt-8 text-xl font-bold">Your timeline</h2>
       <div className="mt-4"><Timeline product={p} week={week} /></div>
